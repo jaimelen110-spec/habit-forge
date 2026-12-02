@@ -1,0 +1,2507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Habit Forge — Phased Habit Tracker & Economy</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Habit Forge" />
+  <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --card-border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #64748b;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #e11d48;
+      --chart-1: #2563eb;
+      --chart-2: #0d9488;
+      --chart-3: #4f46e5;
+      --chart-4: #eab308;
+      --chart-5: #ec4899;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 14px;
+    }
+    [data-theme="dark"] {
+      --background: #0b1120;
+      --card: #111827;
+      --border: #1f2937;
+      --card-border: #263143;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #fb7185;
+      --chart-1: #60a5fa;
+      --chart-2: #2dd4bf;
+      --chart-3: #818cf8;
+      --chart-4: #facc15;
+      --chart-5: #f472b6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      background:
+        radial-gradient(circle at 12% 0%, color-mix(in srgb, var(--chart-1) 9%, transparent), transparent 42%),
+        radial-gradient(circle at 90% 8%, color-mix(in srgb, var(--chart-5) 8%, transparent), transparent 40%),
+        var(--background);
+      color: var(--foreground);
+      margin: 0;
+      padding: 0;
+      line-height: 1.5;
+    }
+    .hero-header {
+      background: linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--chart-1) 11%, var(--card)) 0%,
+        color-mix(in srgb, var(--chart-2) 7%, var(--card)) 52%,
+        color-mix(in srgb, var(--chart-5) 10%, var(--card)) 100%
+      );
+    }
+    .surface-subtle {
+      background: color-mix(in srgb, var(--foreground) 4%, transparent);
+    }
+    .surface-hover:hover {
+      background: color-mix(in srgb, var(--foreground) 7%, transparent);
+    }
+    .tint-primary {
+      background: color-mix(in srgb, var(--primary) 15%, transparent);
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 34%, transparent);
+    }
+    .tint-success {
+      background: color-mix(in srgb, var(--success) 15%, transparent);
+      color: var(--success);
+      border-color: color-mix(in srgb, var(--success) 35%, transparent);
+    }
+    .tint-warning {
+      background: color-mix(in srgb, var(--warning) 16%, transparent);
+      color: var(--warning);
+      border-color: color-mix(in srgb, var(--warning) 36%, transparent);
+    }
+    .tint-error {
+      background: color-mix(in srgb, var(--error) 15%, transparent);
+      color: var(--error);
+      border-color: color-mix(in srgb, var(--error) 34%, transparent);
+    }
+    .tint-c1 {
+      background: color-mix(in srgb, var(--chart-1) 15%, transparent);
+      color: var(--chart-1);
+      border-color: color-mix(in srgb, var(--chart-1) 34%, transparent);
+    }
+    .tint-c2 {
+      background: color-mix(in srgb, var(--chart-2) 15%, transparent);
+      color: var(--chart-2);
+      border-color: color-mix(in srgb, var(--chart-2) 34%, transparent);
+    }
+    .tint-c3 {
+      background: color-mix(in srgb, var(--chart-3) 15%, transparent);
+      color: var(--chart-3);
+      border-color: color-mix(in srgb, var(--chart-3) 34%, transparent);
+    }
+    .tint-c4 {
+      background: color-mix(in srgb, var(--chart-4) 16%, transparent);
+      color: var(--chart-4);
+      border-color: color-mix(in srgb, var(--chart-4) 36%, transparent);
+    }
+    .tint-c5 {
+      background: color-mix(in srgb, var(--chart-5) 15%, transparent);
+      color: var(--chart-5);
+      border-color: color-mix(in srgb, var(--chart-5) 34%, transparent);
+    }
+
+    /* Colorful Stat Tiles */
+    .tile-xp {
+      background: linear-gradient(145deg, color-mix(in srgb, var(--chart-1) 14%, var(--card)), color-mix(in srgb, var(--chart-1) 5%, var(--card)));
+      border-color: color-mix(in srgb, var(--chart-1) 28%, var(--border));
+    }
+    .tile-coins {
+      background: linear-gradient(145deg, color-mix(in srgb, var(--warning) 15%, var(--card)), color-mix(in srgb, var(--chart-4) 6%, var(--card)));
+      border-color: color-mix(in srgb, var(--warning) 30%, var(--border));
+    }
+    .tile-shields {
+      background: linear-gradient(145deg, color-mix(in srgb, var(--chart-2) 14%, var(--card)), color-mix(in srgb, var(--chart-2) 5%, var(--card)));
+      border-color: color-mix(in srgb, var(--chart-2) 28%, var(--border));
+    }
+    .tile-clear {
+      background: linear-gradient(145deg, color-mix(in srgb, var(--success) 13%, var(--card)), color-mix(in srgb, var(--success) 4%, var(--card)));
+      border-color: color-mix(in srgb, var(--success) 28%, var(--border));
+    }
+    .tile-alert {
+      background: linear-gradient(145deg, color-mix(in srgb, var(--error) 16%, var(--card)), color-mix(in srgb, var(--error) 6%, var(--card)));
+      border-color: color-mix(in srgb, var(--error) 34%, var(--border));
+    }
+
+    /* Vibrant Progress Bars */
+    .bar-xp {
+      background: linear-gradient(90deg, var(--chart-1), var(--primary));
+    }
+    .bar-gold {
+      background: linear-gradient(90deg, var(--warning), var(--chart-4), var(--success));
+    }
+    .bar-daily {
+      background: linear-gradient(90deg, var(--chart-1), var(--chart-2), var(--success));
+    }
+
+    /* Row & Card Accent Washes */
+    .row-done {
+      background: color-mix(in srgb, var(--success) 9%, var(--background));
+      border-color: color-mix(in srgb, var(--success) 42%, var(--border));
+    }
+    .row-miss {
+      background: color-mix(in srgb, var(--error) 8%, var(--background));
+      border-color: color-mix(in srgb, var(--error) 42%, var(--border));
+    }
+    .row-shield {
+      background: color-mix(in srgb, var(--chart-2) 10%, var(--background));
+      border-color: color-mix(in srgb, var(--chart-2) 42%, var(--border));
+    }
+    .goal-spotlight {
+      background: linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--warning) 15%, var(--card)) 0%,
+        color-mix(in srgb, var(--chart-4) 10%, var(--card)) 55%,
+        color-mix(in srgb, var(--chart-5) 11%, var(--card)) 100%
+      );
+      border-color: color-mix(in srgb, var(--warning) 44%, var(--border));
+    }
+    .phase-wash-1 {
+      background: linear-gradient(180deg, color-mix(in srgb, var(--chart-2) 10%, var(--card)) 0%, var(--card) 96px);
+    }
+    .phase-wash-2 {
+      background: linear-gradient(180deg, color-mix(in srgb, var(--chart-1) 10%, var(--card)) 0%, var(--card) 96px);
+    }
+    .phase-wash-3 {
+      background: linear-gradient(180deg, color-mix(in srgb, var(--chart-5) 10%, var(--card)) 0%, var(--card) 96px);
+    }
+
+    .tab-active {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .progress-track {
+      background: color-mix(in srgb, var(--foreground) 10%, transparent);
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .modal-backdrop {
+      background: color-mix(in srgb, var(--background) 78%, transparent);
+      backdrop-filter: blur(4px);
+    }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: 0.5; }
+    .btn-transition {
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+    .btn-transition:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <div id="app" class="max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
+    <!-- Top Header & Economy Strip -->
+    <header class="hero-header border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="space-y-1 min-w-0">
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <span class="w-8 h-8 rounded-xl border tint-c1 flex items-center justify-center shrink-0" aria-hidden="true">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </span>
+            <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--foreground)]">Habit Forge</h1>
+            <span id="phase-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full border tint-c2">Phase 1 Active</span>
+          </div>
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">Build momentum in phases. Stack Coins toward your Coach purse &amp; gold jewelry; keep drift in check.</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap shrink-0">
+          <button id="btn-fullscreen" class="btn-transition text-xs font-medium px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] surface-hover text-[var(--foreground)] flex items-center gap-1.5" title="Toggle full screen">
+            <svg class="w-3.5 h-3.5 shrink-0 text-[var(--chart-2)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            <span id="btn-fullscreen-label">Full Screen</span>
+          </button>
+          <button id="btn-theme-toggle" class="btn-transition text-xs font-medium px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] surface-hover text-[var(--foreground)] flex items-center gap-1.5" title="Switch light / dark theme">
+            <svg class="w-3.5 h-3.5 shrink-0 text-[var(--warning)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+            <span id="btn-theme-label">Dark Mode</span>
+          </button>
+          <button id="btn-quick-ics" class="btn-transition text-xs font-medium px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] surface-hover text-[var(--foreground)] flex items-center gap-1.5" title="Download recurring calendar reminders (.ics)">
+            <svg class="w-3.5 h-3.5 shrink-0 text-[var(--chart-1)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span>Reminders (.ics)</span>
+          </button>
+          <button id="btn-add-habit-top" class="btn-transition text-xs font-medium px-3 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Add Habit</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 Colorful Stat Tiles -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+        <!-- Level & XP -->
+        <div class="tile-xp rounded-xl border p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-[var(--muted-foreground)] flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-[var(--chart-1)]"></span>
+              Level &amp; XP
+            </span>
+            <span id="stat-level-name" class="text-xs font-semibold text-[var(--chart-1)]">Lv.1 Starter</span>
+          </div>
+          <div class="flex items-baseline justify-between gap-1">
+            <span id="stat-xp" class="text-lg sm:text-xl font-bold tabular-nums">0 XP</span>
+            <span id="stat-xp-next" class="text-xs text-[var(--muted-foreground)] tabular-nums">/ 200</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full progress-track overflow-hidden">
+            <div id="stat-xp-bar" class="h-full rounded-full bar-xp transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Spendable Coins & Pinned Goal -->
+        <div id="tile-coins" class="tile-coins rounded-xl border p-3 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-[var(--muted-foreground)] flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-[var(--warning)]"></span>
+              Coin Bank
+            </span>
+            <span id="stat-coins-tag" class="text-xs font-semibold text-[var(--warning)]">Spendable</span>
+          </div>
+          <div class="flex items-baseline gap-1.5">
+            <span id="stat-coins" class="text-lg sm:text-xl font-bold tabular-nums">0</span>
+            <span class="text-xs text-[var(--muted-foreground)]">coins</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full progress-track overflow-hidden">
+            <div id="stat-goal-bar" class="h-full rounded-full bar-gold transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <p id="stat-coins-sub" class="text-xs text-[var(--muted-foreground)] truncate">Goal: The Coach Purse</p>
+        </div>
+
+        <!-- Streak Shields -->
+        <div class="tile-shields rounded-xl border p-3 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-[var(--muted-foreground)] flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-[var(--chart-2)]"></span>
+              Streak Shields
+            </span>
+            <span class="text-xs font-medium text-[var(--chart-2)]">Max 3</span>
+          </div>
+          <div class="flex items-baseline gap-1.5">
+            <span id="stat-shields" class="text-lg sm:text-xl font-bold tabular-nums">1</span>
+            <span class="text-xs text-[var(--muted-foreground)]">available</span>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] truncate">Freeze 1 miss without penalty</p>
+        </div>
+
+        <!-- Accountability / Charity Penalty Jar -->
+        <div id="tile-penalties" class="tile-clear rounded-xl border p-3 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-[var(--muted-foreground)] flex items-center gap-1.5">
+              <span id="stat-penalty-dot" class="w-2 h-2 rounded-full bg-[var(--success)]"></span>
+              Charity Jar
+            </span>
+            <span id="stat-penalty-badge" class="text-xs font-semibold text-[var(--success)]">All Clear</span>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="stat-jar" class="text-lg sm:text-xl font-bold tabular-nums">$0</span>
+            <span id="stat-debts" class="text-xs text-[var(--muted-foreground)]">0 active locks</span>
+          </div>
+          <p id="stat-penalty-sub" class="text-xs text-[var(--muted-foreground)] truncate">Month-end charity donation</p>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav aria-label="Main sections" class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap no-scrollbar pt-1">
+        <button data-tab="today" class="nav-tab btn-transition text-xs sm:text-sm font-medium px-3.5 py-2 rounded-xl border border-[var(--border)] flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-[var(--chart-2)]"></span>
+          <span>Today's Check-In</span>
+        </button>
+        <button data-tab="phases" class="nav-tab btn-transition text-xs sm:text-sm font-medium px-3.5 py-2 rounded-xl border border-[var(--border)] flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-[var(--chart-1)]"></span>
+          <span>Phases &amp; Habits</span>
+        </button>
+        <button data-tab="rewards" class="nav-tab btn-transition text-xs sm:text-sm font-medium px-3.5 py-2 rounded-xl border border-[var(--border)] flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-[var(--warning)]"></span>
+          <span>Reward Store</span>
+        </button>
+        <button data-tab="penalties" class="nav-tab btn-transition text-xs sm:text-sm font-medium px-3.5 py-2 rounded-xl border border-[var(--border)] flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-[var(--error)]"></span>
+          <span>Penalties &amp; Jar</span>
+          <span id="nav-penalty-dot" class="hidden text-xs font-semibold px-1.5 py-0.2 rounded-full tint-error">0</span>
+        </button>
+        <button data-tab="reminders" class="nav-tab btn-transition text-xs sm:text-sm font-medium px-3.5 py-2 rounded-xl border border-[var(--border)] flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-[var(--chart-5)]"></span>
+          <span>Reminders &amp; Data</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Main Content Container -->
+    <main id="tab-content" class="space-y-4"></main>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 left-4 sm:left-auto z-50 flex flex-col items-end gap-2 pointer-events-none"></div>
+
+  <!-- Modal Root -->
+  <div id="modal-root" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'habit_forge_v5_state';
+      const LEGACY_KEYS = ['habit_forge_v4_state', 'habit_forge_v3_state', 'habit_forge_v2_state', 'habit_forge_v1_state'];
+
+      const LEVELS = [
+        { level: 1, name: 'Starter', xp: 0, unlocksPhase: 1 },
+        { level: 2, name: 'Builder', xp: 200, unlocksPhase: 2 },
+        { level: 3, name: 'Consistent', xp: 550, unlocksPhase: 3 },
+        { level: 4, name: 'Disciplined', xp: 1100, unlocksPhase: 3 },
+        { level: 5, name: 'Locked In', xp: 1900, unlocksPhase: 3 },
+        { level: 6, name: 'Unstoppable', xp: 3000, unlocksPhase: 3 }
+      ];
+
+      const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+      function formatLocalDate(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function parseLocalDate(str) {
+        const [y, m, d] = str.split('-').map(Number);
+        return new Date(y, m - 1, d, 12, 0, 0);
+      }
+
+      function addDays(dateStr, delta) {
+        const d = parseLocalDate(dateStr);
+        d.setDate(d.getDate() + delta);
+        return formatLocalDate(d);
+      }
+
+      function getWeekKey(dateStr) {
+        // Monday-start week key: YYYY-MM-DD of Monday
+        const d = parseLocalDate(dateStr);
+        const day = d.getDay(); // 0 Sun, 1 Mon ... 6 Sat
+        const diff = day === 0 ? -6 : 1 - day;
+        d.setDate(d.getDate() + diff);
+        return formatLocalDate(d);
+      }
+
+      function formatShortDate(dateStr) {
+        const d = parseLocalDate(dateStr);
+        const today = formatLocalDate(new Date());
+        if (dateStr === today) return 'Today';
+        if (dateStr === addDays(today, -1)) return 'Yesterday';
+        return d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+      }
+
+      function esc(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function uid(prefix = 'id') {
+        return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+      }
+
+      function getDefaultState() {
+        return {
+          xp: 0,
+          coins: 25, // Starter bonus so user can immediately see how the bank works
+          shields: 1,
+          unlockedPhases: [1],
+          jarOwed: 0,
+          jarSettled: 0,
+          jarAmountDefault: 5,
+          jarRule: 'Donate the Penalty Jar total to a charity or cause at the end of each month',
+          selectedDate: formatLocalDate(new Date()),
+          activeTab: 'today',
+          showBonusLocked: false,
+          habits: [
+            // PHASE 1: Foundation Anchors (Sleep, Recovery, Impulse Control)
+            {
+              id: 'h_wake830',
+              name: 'Out of bed by 8:30am (M–F)',
+              phase: 1,
+              type: 'check',
+              timeBlock: 'morning',
+              reminderTime: '08:15',
+              days: [1, 2, 3, 4, 5],
+              scheduleLabel: 'Mon–Fri',
+              coins: 15,
+              xp: 20,
+              missPenalty: 10,
+              jarTriggerOnMiss: false,
+              note: 'Put phone/alarm across the room. Feet on floor before 8:30.'
+            },
+            {
+              id: 'h_affirmations',
+              name: 'Say daily affirmations',
+              phase: 1,
+              type: 'check',
+              timeBlock: 'morning',
+              reminderTime: '08:30',
+              days: [0, 1, 2, 3, 4, 5, 6],
+              scheduleLabel: 'Daily',
+              coins: 10,
+              xp: 15,
+              missPenalty: 5,
+              jarTriggerOnMiss: false,
+              note: '1–2 minutes out loud right after getting up or brushing your teeth.'
+            },
+            {
+              id: 'h_pt',
+              name: 'Physical therapy exercises & stretching',
+              phase: 1,
+              type: 'check',
+              timeBlock: 'anytime',
+              reminderTime: '09:00',
+              days: [0, 1, 2, 3, 4, 5, 6],
+              scheduleLabel: 'Daily',
+              coins: 20,
+              xp: 25,
+              missPenalty: 15,
+              jarTriggerOnMiss: false,
+              note: 'Even a 10-minute abbreviated set counts on busy days.'
+            },
+            {
+              id: 'h_notiktok',
+              name: 'No TikTok past 11pm',
+              phase: 1,
+              type: 'check',
+              timeBlock: 'evening',
+              reminderTime: '22:50',
+              days: [0, 1, 2, 3, 4, 5, 6],
+              scheduleLabel: 'Daily',
+              coins: 15,
+              xp: 20,
+              missPenalty: 10,
+              jarTriggerOnMiss: false,
+              note: 'Set an 11:00pm App Limit or Downtime lock to remove friction.'
+            },
+            {
+              id: 'h_nodoordash',
+              name: 'No DoorDash',
+              phase: 1,
+              type: 'check',
+              timeBlock: 'anytime',
+              reminderTime: '17:30',
+              days: [0, 1, 2, 3, 4, 5, 6],
+              scheduleLabel: 'Daily',
+              coins: 20,
+              xp: 25,
+              missPenalty: 20,
+              jarTriggerOnMiss: true,
+              jarAmount: 10,
+              note: 'Delete the app or keep a quick 10-min backup meal in the freezer.'
+            },
+
+            {
+              id: 'h_steps',
+              name: '10k steps a day',
+              phase: 1,
+              type: 'check',
+              timeBlock: 'anytime',
+              reminderTime: '16:30',
+              days: [0, 1, 2, 3, 4, 5, 6],
+              scheduleLabel: 'Daily',
+              coins: 25,
+              xp: 30,
+              missPenalty: 15,
+              jarTriggerOnMiss: false,
+              note: 'Check step count at 4:30pm so you still have time for an evening walk.'
+            },
+
+            // PHASE 2: Momentum & Structure
+            {
+              id: 'h_nophonebed',
+              name: 'No phone in bed (weeknights)',
+              phase: 2,
+              type: 'check',
+              timeBlock: 'evening',
+              reminderTime: '22:30',
+              days: [0, 1, 2, 3, 4],
+              scheduleLabel: 'Sun–Thu nights',
+              coins: 20,
+              xp: 25,
+              missPenalty: 15,
+              jarTriggerOnMiss: false,
+              note: 'Charge phone outside arm\'s reach before getting into bed.'
+            },
+            {
+              id: 'h_reading',
+              name: 'Read daily (even a small amount)',
+              phase: 2,
+              type: 'check',
+              timeBlock: 'evening',
+              reminderTime: '22:35',
+              days: [0, 1, 2, 3, 4, 5, 6],
+              scheduleLabel: 'Daily',
+              coins: 15,
+              xp: 20,
+              missPenalty: 10,
+              jarTriggerOnMiss: false,
+              note: 'Keep your book on your nightstand—even 5 pages or 5 minutes counts and replaces bedtime scrolling.'
+            },
+            {
+              id: 'h_mealplan',
+              name: 'Plan meals for the week',
+              phase: 2,
+              type: 'check',
+              timeBlock: 'weekly',
+              reminderTime: '16:00',
+              days: [0],
+              scheduleLabel: 'Sundays',
+              coins: 35,
+              xp: 40,
+              missPenalty: 20,
+              jarTriggerOnMiss: false,
+              note: 'Pick 4–5 dinners + grocery list on Sunday so weekdays stay effortless.'
+            },
+
+            // PHASE 3: Mastery & Weekly Budgets
+            {
+              id: 'h_spending',
+              name: 'Track my spending',
+              phase: 3,
+              type: 'check',
+              timeBlock: 'evening',
+              reminderTime: '21:00',
+              days: [0, 1, 2, 3, 4, 5, 6],
+              scheduleLabel: 'Daily',
+              coins: 15,
+              xp: 20,
+              missPenalty: 10,
+              jarTriggerOnMiss: false,
+              note: '2-minute nightly log of everything spent today ($0 days still count!).'
+            },
+            {
+              id: 'h_eatout',
+              name: 'Only eating out 2x a week',
+              phase: 3,
+              type: 'weekly_cap',
+              weeklyLimit: 2,
+              unitLabel: 'meals out',
+              timeBlock: 'weekly',
+              reminderTime: '18:00',
+              days: [0, 1, 2, 3, 4, 5, 6],
+              scheduleLabel: 'Max 2x / week',
+              coins: 40,
+              xp: 45,
+              missPenalty: 30,
+              jarAmount: 10,
+              note: 'Log each restaurant/takeout meal. Staying at or under 2 by Sunday earns the weekly bonus.'
+            },
+            {
+              id: 'h_drinking',
+              name: 'Drinking only 1x a week',
+              phase: 3,
+              type: 'weekly_cap',
+              weeklyLimit: 1,
+              unitLabel: 'night out',
+              timeBlock: 'weekly',
+              reminderTime: '19:00',
+              days: [0, 1, 2, 3, 4, 5, 6],
+              scheduleLabel: 'Max 1x / week',
+              coins: 40,
+              xp: 45,
+              missPenalty: 30,
+              jarAmount: 10,
+              note: 'Log each day you drink. Staying at or under 1x/week earns the Sunday bonus.'
+            }
+          ],
+          // logs[dateStr][habitId] = { status: 'done'|'miss'|'shield', coinsDelta, xpDelta, bonusCoins, penaltyId }
+          logs: {},
+          // weeklyCaps[weekKey][habitId] = { count: number, bonusLimit: number, claimed: boolean, overPenalties: number }
+          weeklyCaps: {},
+          // awardedMilestones[habitId_milestone_streakStart] = true
+          awardedMilestones: {},
+          pinnedGoalId: 'r_coach_purse',
+          rewards: [
+            { id: 'r_shield', name: 'Streak Shield (+1 Protection)', tier: 'utility', cost: 120, cadence: 'Utility', type: 'shield', desc: 'Freeze 1 missed habit day without losing your streak or taking a penalty (max 3 held).' },
+            { id: 'r_eatpass', name: 'Bonus Eating-Out Pass (+1 this week)', tier: 'utility', cost: 250, cadence: 'Utility', type: 'eat_pass', desc: 'Adds +1 allowance to your Eating Out weekly cap for a special occasion.' },
+            { id: 'r_selfcare', name: 'Elevated Self-Care Treat ($40–$60)', tier: 'biweekly', cost: 950, cadence: '~2–3 Weeks', type: 'reward', desc: 'Luxury candle, manicure, skincare upgrade, or boutique workout class after 2–3 solid weeks.' },
+            { id: 'r_goldfund', name: 'Luxury Fund Deposit (+$75 toward Bag / Gold)', tier: 'biweekly', cost: 1100, cadence: '~2–3 Weeks', type: 'reward', desc: 'Move $75 of your No-DoorDash savings into a dedicated Coach & Gold Jewelry fund.' },
+            { id: 'r_coach_purse', name: 'The Coach Purse', tier: 'monthly', cost: 2200, cadence: '~1 Month', type: 'reward', desc: 'The Coach bag you\'ve been wanting—earned through a full month of locked-in daily discipline.' },
+            { id: 'r_gold_everyday', name: 'Everyday Investment Gold Piece', tier: 'monthly', cost: 2600, cadence: '~5–6 Weeks', type: 'reward', desc: 'Timeless solid gold staple—huggie hoops, stacking ring, or everyday studs.' },
+            { id: 'r_gold_signature', name: 'Signature Investment Gold Piece', tier: 'major', cost: 4800, cadence: '~2–2.5 Months', type: 'reward', desc: 'Statement solid gold chain, bracelet, or heirloom pendant earned through sustained consistency.' },
+            { id: 'r_heirloom', name: 'Fine Jewelry / Designer Milestone Upgrade', tier: 'major', cost: 6500, cadence: '~3 Months', type: 'reward', desc: 'Major 90-day transformation milestone—a true investment piece you\'ll wear for years.' }
+          ],
+          redemptions: [],
+          consequencePool: [
+            { id: 'c_notiktok24', kind: 'privilege', label: '24-hour TikTok / social media ban (Screen Time lock or offload app for 1 full day)' },
+            { id: 'c_eatout_loss', kind: 'privilege', label: 'Lose 1 Eating-Out slot next week' },
+            { id: 'c_noshop3', kind: 'privilege', label: 'No fun / impulse shopping until 3 consecutive clean days' },
+            { id: 'c_move_reset', kind: 'chore', label: 'Extra 2,500 steps OR extra 15-min stretch/mobility reset tomorrow' },
+            { id: 'c_drift_note', kind: 'chore', label: '5-minute "drift reset" note (write why you slipped + 1 tweak for tomorrow)' }
+          ],
+          // active & past penalties: { id, date, habitName, reason, kind: 'privilege'|'chore'|'jar', description, jarAmount, resolved, resolvedAt }
+          penalties: [],
+          awardedLevelShields: { 1: true }
+        };
+      }
+
+      function loadState() {
+        try {
+          const def = getDefaultState();
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return {
+              ...def,
+              ...parsed,
+              selectedDate: parsed.selectedDate || formatLocalDate(new Date()),
+              awardedLevelShields: parsed.awardedLevelShields || { 1: true }
+            };
+          }
+          for (const key of LEGACY_KEYS) {
+            const legacyRaw = localStorage.getItem(key);
+            if (!legacyRaw) continue;
+            const legacy = JSON.parse(legacyRaw);
+            const existingHabits = Array.isArray(legacy.habits) ? [...legacy.habits] : [...def.habits];
+            const existingIds = new Set(existingHabits.map(h => h.id));
+            ['h_affirmations', 'h_reading'].forEach(newId => {
+              if (!existingIds.has(newId)) {
+                const found = def.habits.find(h => h.id === newId);
+                if (found) existingHabits.push(found);
+              }
+            });
+            existingHabits.forEach(h => {
+              if (h.id === 'h_steps') h.phase = 1;
+            });
+            return {
+              ...def,
+              ...legacy,
+              habits: existingHabits,
+              rewards: key === 'habit_forge_v1_state' ? def.rewards : (legacy.rewards || def.rewards),
+              pinnedGoalId: legacy.pinnedGoalId || def.pinnedGoalId,
+              consequencePool: def.consequencePool,
+              jarRule: def.jarRule,
+              selectedDate: legacy.selectedDate || formatLocalDate(new Date()),
+              awardedLevelShields: legacy.awardedLevelShields || { 1: true }
+            };
+          }
+          if (window.__HABIT_FORGE_SEED__) {
+            return { ...def, ...window.__HABIT_FORGE_SEED__ };
+          }
+          return def;
+        } catch {
+          return getDefaultState();
+        }
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          console.warn('Storage save failed:', e);
+        }
+      }
+
+      // ---- Progression & Economy Helpers ----
+      function getLevelInfo(xp) {
+        let current = LEVELS[0];
+        let next = LEVELS[1];
+        for (let i = 0; i < LEVELS.length; i++) {
+          if (xp >= LEVELS[i].xp) {
+            current = LEVELS[i];
+            next = LEVELS[i + 1] || null;
+          }
+        }
+        const pct = next
+          ? Math.min(100, Math.round(((xp - current.xp) / (next.xp - current.xp)) * 100))
+          : 100;
+        return { current, next, pct };
+      }
+
+      function checkAutoUnlocks() {
+        const info = getLevelInfo(state.xp);
+        const lv = info.current.level;
+        if (lv >= 2 && !state.unlockedPhases.includes(2)) {
+          state.unlockedPhases.push(2);
+          showToast('Phase 2 Unlocked! No phone in bed, daily reading & Sunday meal planning are now active.', 'success');
+        }
+        if (lv >= 3 && !state.unlockedPhases.includes(3)) {
+          state.unlockedPhases.push(3);
+          showToast('Phase 3 Unlocked! Spending tracker + Eating Out & Drinking caps are now active.', 'success');
+        }
+        if (lv >= 2 && !state.awardedLevelShields[lv]) {
+          state.awardedLevelShields[lv] = true;
+          if (state.shields < 3) {
+            state.shields += 1;
+            showToast(`Level ${lv} Bonus: +1 Free Streak Shield!`, 'primary');
+          }
+        }
+      }
+
+      function isHabitActive(habit) {
+        return state.unlockedPhases.includes(habit.phase);
+      }
+
+      function isScheduledOn(habit, dateStr) {
+        if (habit.type === 'weekly_cap') return true;
+        const dow = parseLocalDate(dateStr).getDay();
+        return habit.days.includes(dow);
+      }
+
+      function getLog(dateStr, habitId) {
+        return state.logs[dateStr]?.[habitId] || null;
+      }
+
+      function getStreak(habit, refDateStr) {
+        if (habit.type !== 'check') return 0;
+        let streak = 0;
+        let cursor = refDateStr;
+        const today = formatLocalDate(new Date());
+
+        for (let i = 0; i < 180; i++) {
+          const scheduled = isScheduledOn(habit, cursor);
+          const entry = getLog(cursor, habit.id);
+
+          if (!scheduled) {
+            // Bonus completion on unscheduled day still counts, otherwise skip seamlessly
+            if (entry?.status === 'done') streak += 1;
+            cursor = addDays(cursor, -1);
+            continue;
+          }
+
+          if (entry?.status === 'done') {
+            streak += 1;
+          } else if (entry?.status === 'shield') {
+            // Preserves streak without adding
+          } else if (entry?.status === 'miss') {
+            break;
+          } else {
+            // Unlogged
+            if (cursor === refDateStr && refDateStr === today) {
+              // Today not logged yet — check yesterday to show live active streak
+              cursor = addDays(cursor, -1);
+              continue;
+            }
+            break;
+          }
+          cursor = addDays(cursor, -1);
+        }
+        return streak;
+      }
+
+      function getConsecutiveMisses(habit, refDateStr) {
+        if (habit.type !== 'check') return 0;
+        let misses = 0;
+        let cursor = refDateStr;
+        for (let i = 0; i < 30; i++) {
+          if (!isScheduledOn(habit, cursor)) {
+            cursor = addDays(cursor, -1);
+            continue;
+          }
+          const entry = getLog(cursor, habit.id);
+          if (entry?.status === 'miss') {
+            misses += 1;
+          } else {
+            break;
+          }
+          cursor = addDays(cursor, -1);
+        }
+        return misses;
+      }
+
+      function getWeeklyCapRecord(habitId, dateStr) {
+        const wk = getWeekKey(dateStr);
+        if (!state.weeklyCaps[wk]) state.weeklyCaps[wk] = {};
+        if (!state.weeklyCaps[wk][habitId]) {
+          state.weeklyCaps[wk][habitId] = { count: 0, bonusLimit: 0, claimed: false, overPenalties: 0 };
+        }
+        return { wk, rec: state.weeklyCaps[wk][habitId] };
+      }
+
+      function pickConsequence(habit = null, preferredKind = null) {
+        const byId = id => state.consequencePool.find(c => c.id === id);
+        if (habit) {
+          if (['h_notiktok', 'h_nophonebed', 'h_wake830'].includes(habit.id)) {
+            return byId('c_notiktok24') || state.consequencePool[0];
+          }
+          if (['h_nodoordash', 'h_eatout'].includes(habit.id)) {
+            return byId('c_eatout_loss') || state.consequencePool[1];
+          }
+          if (['h_pt', 'h_steps'].includes(habit.id)) {
+            return byId('c_move_reset') || state.consequencePool[3];
+          }
+          if (['h_spending', 'h_drinking'].includes(habit.id)) {
+            return byId('c_noshop3') || state.consequencePool[2];
+          }
+          const general = [byId('c_drift_note'), byId('c_noshop3')].filter(Boolean);
+          if (general.length) return general[Math.floor(Math.random() * general.length)];
+        }
+        const pool = state.consequencePool.filter(c => !preferredKind || c.kind === preferredKind);
+        const list = pool.length ? pool : state.consequencePool;
+        return list[Math.floor(Math.random() * list.length)] || { kind: 'chore', label: '5-minute "drift reset" note' };
+      }
+
+      // ---- Actions: Habit Logging ----
+      function setHabitStatus(habitId, dateStr, newStatus) {
+        const habit = state.habits.find(h => h.id === habitId);
+        if (!habit) return;
+        const active = isHabitActive(habit);
+
+        if (!state.logs[dateStr]) state.logs[dateStr] = {};
+        const prev = state.logs[dateStr][habitId] || null;
+
+        // If clicking the same status, toggle it OFF (clean undo)
+        const targetStatus = prev && prev.status === newStatus ? null : newStatus;
+
+        // First reverse previous transaction cleanly
+        if (prev) {
+          state.coins -= (prev.coinsDelta || 0);
+          state.xp = Math.max(0, state.xp - (prev.xpDelta || 0));
+          if (prev.status === 'shield') {
+            state.shields = Math.min(3, state.shields + 1);
+          }
+          if (prev.penaltyId) {
+            const idx = state.penalties.findIndex(p => p.id === prev.penaltyId);
+            if (idx !== -1) {
+              const pen = state.penalties[idx];
+              if (pen.jarAmount && !pen.resolved) {
+                state.jarOwed = Math.max(0, state.jarOwed - pen.jarAmount);
+              }
+              state.penalties.splice(idx, 1);
+            }
+          }
+          delete state.logs[dateStr][habitId];
+        }
+
+        if (!targetStatus) {
+          saveState();
+          render();
+          showToast(`Cleared log for "${habit.name}"`, 'neutral');
+          return;
+        }
+
+        if (targetStatus === 'shield') {
+          if (state.shields <= 0) {
+            showToast('No Streak Shields left! Buy one in the Reward Store (120 coins).', 'warning');
+            saveState();
+            render();
+            return;
+          }
+          state.shields -= 1;
+          state.logs[dateStr][habitId] = { status: 'shield', coinsDelta: 0, xpDelta: 0 };
+          saveState();
+          render();
+          showToast(`Streak Shield applied to "${habit.name}". Streak protected!`, 'primary');
+          return;
+        }
+
+        if (targetStatus === 'done') {
+          // Locked phase bonus gives half XP/Coins with no penalty pressure
+          let coinsGain = active ? habit.coins : Math.round(habit.coins * 0.6);
+          let xpGain = active ? habit.xp : Math.round(habit.xp * 0.6);
+
+          state.logs[dateStr][habitId] = { status: 'done', coinsDelta: coinsGain, xpDelta: xpGain };
+          const streak = getStreak(habit, dateStr);
+
+          // Streak milestone bonus
+          const milestones = [
+            { days: 3, coins: 10, xp: 10 },
+            { days: 7, coins: 30, xp: 25 },
+            { days: 14, coins: 75, xp: 50 },
+            { days: 30, coins: 200, xp: 100 }
+          ];
+          let milestoneMsg = '';
+          const hit = milestones.find(m => m.days === streak);
+          if (hit) {
+            const mKey = `${habit.id}_${dateStr}_m${hit.days}`;
+            if (!state.awardedMilestones[mKey]) {
+              state.awardedMilestones[mKey] = true;
+              coinsGain += hit.coins;
+              xpGain += hit.xp;
+              state.logs[dateStr][habitId].coinsDelta = coinsGain;
+              state.logs[dateStr][habitId].xpDelta = xpGain;
+              milestoneMsg = ` + ${hit.days}-Day Streak Bonus (+${hit.coins} coins)!`;
+            }
+          }
+
+          state.coins += coinsGain;
+          state.xp += xpGain;
+          checkAutoUnlocks();
+          saveState();
+          render();
+          showToast(`+${coinsGain} coins, +${xpGain} XP for "${habit.name}"${milestoneMsg}`, 'success');
+          return;
+        }
+
+        if (targetStatus === 'miss') {
+          if (!active) {
+            // Locked phase habits don't penalize
+            state.logs[dateStr][habitId] = { status: 'miss', coinsDelta: 0, xpDelta: 0 };
+            saveState();
+            render();
+            showToast(`Logged skip for locked habit "${habit.name}" (no penalty while locked).`, 'neutral');
+            return;
+          }
+
+          const coinsLoss = -Math.abs(habit.missPenalty || 10);
+          state.coins += coinsLoss;
+          state.logs[dateStr][habitId] = { status: 'miss', coinsDelta: coinsLoss, xpDelta: 0 };
+
+          const consecutive = getConsecutiveMisses(habit, dateStr);
+          let penaltyMsg = `${coinsLoss} coins`;
+
+          // Escalation logic with habit-matched natural consequences
+          if (habit.jarTriggerOnMiss) {
+            // e.g. DoorDash relapse -> Charity Penalty Jar + Lose 1 Eating-Out slot next week
+            const amt = habit.jarAmount || state.jarAmountDefault;
+            const cons = pickConsequence(habit);
+            const pId = uid('pen');
+            state.jarOwed += amt;
+            state.penalties.unshift({
+              id: pId,
+              date: dateStr,
+              habitName: habit.name,
+              reason: 'Impulse relapse',
+              kind: 'jar',
+              description: `+$${amt} Charity Jar + ${cons.label}`,
+              jarAmount: amt,
+              resolved: false
+            });
+            state.logs[dateStr][habitId].penaltyId = pId;
+            penaltyMsg += ` & +$${amt} Charity Jar + ${cons.label}`;
+          } else if (consecutive >= 3) {
+            const amt = state.jarAmountDefault;
+            const cons = pickConsequence(habit);
+            const pId = uid('pen');
+            state.jarOwed += amt;
+            state.penalties.unshift({
+              id: pId,
+              date: dateStr,
+              habitName: habit.name,
+              reason: `${consecutive} consecutive misses (Red Card)`,
+              kind: 'jar',
+              description: `+$${amt} Charity Jar + 5-min drift reset note`,
+              jarAmount: amt,
+              resolved: false
+            });
+            state.logs[dateStr][habitId].penaltyId = pId;
+            penaltyMsg += ` & Red Card (+$${amt} Charity Jar)`;
+          } else if (consecutive === 2) {
+            const cons = pickConsequence(habit);
+            const pId = uid('pen');
+            state.penalties.unshift({
+              id: pId,
+              date: dateStr,
+              habitName: habit.name,
+              reason: '2 consecutive misses (Drift Alert)',
+              kind: cons.kind,
+              description: cons.label,
+              jarAmount: 0,
+              resolved: false
+            });
+            state.logs[dateStr][habitId].penaltyId = pId;
+            penaltyMsg += ` & Drift Penalty: ${cons.label}`;
+          }
+
+          saveState();
+          render();
+          showToast(`Missed "${habit.name}": ${penaltyMsg}`, consecutive >= 2 || habit.jarTriggerOnMiss ? 'error' : 'warning');
+        }
+      }
+
+      // ---- Actions: Weekly Cap Habits (Eating Out / Drinking) ----
+      function adjustWeeklyCap(habitId, delta) {
+        const habit = state.habits.find(h => h.id === habitId);
+        if (!habit) return;
+        const { rec } = getWeeklyCapRecord(habitId, state.selectedDate);
+        const effLimit = habit.weeklyLimit + (rec.bonusLimit || 0);
+        const nextCount = Math.max(0, rec.count + delta);
+
+        if (nextCount === rec.count) return;
+        const prevCount = rec.count;
+        rec.count = nextCount;
+
+        // Going over the cap triggers immediate penalty if habit is active
+        if (delta > 0 && nextCount > effLimit && isHabitActive(habit)) {
+          const coinPen = Math.abs(habit.missPenalty || 30);
+          const jarAmt = habit.jarAmount || 10;
+          state.coins -= coinPen;
+          state.jarOwed += jarAmt;
+          rec.overPenalties = (rec.overPenalties || 0) + 1;
+
+          const cons = pickConsequence(habit, 'privilege');
+          state.penalties.unshift({
+            id: uid('pen'),
+            date: state.selectedDate,
+            habitName: habit.name,
+            reason: `Exceeded weekly cap (${nextCount}/${effLimit})`,
+            kind: 'jar',
+            description: `+$${jarAmt} Charity Jar + ${cons.label}`,
+            jarAmount: jarAmt,
+            resolved: false
+          });
+          showToast(`Over cap on "${habit.name}" (${nextCount}/${effLimit})! -${coinPen} coins & +$${jarAmt} Charity Jar.`, 'error');
+        } else if (delta > 0) {
+          showToast(`Logged ${habit.name}: ${nextCount} / ${effLimit} used this week.`, 'neutral');
+        } else if (delta < 0 && prevCount > effLimit && nextCount <= effLimit) {
+          showToast(`Adjusted count back to ${nextCount}/${effLimit}.`, 'neutral');
+        }
+
+        saveState();
+        render();
+      }
+
+      function claimWeeklyCapBonus(habitId) {
+        const habit = state.habits.find(h => h.id === habitId);
+        if (!habit) return;
+        const { rec } = getWeeklyCapRecord(habitId, state.selectedDate);
+        const effLimit = habit.weeklyLimit + (rec.bonusLimit || 0);
+        if (rec.claimed) return;
+        if (rec.count > effLimit) {
+          showToast(`Cannot claim bonus: over the weekly cap (${rec.count}/${effLimit}).`, 'error');
+          return;
+        }
+        rec.claimed = true;
+        const active = isHabitActive(habit);
+        const cGain = active ? habit.coins : Math.round(habit.coins * 0.6);
+        const xGain = active ? habit.xp : Math.round(habit.xp * 0.6);
+        state.coins += cGain;
+        state.xp += xGain;
+        checkAutoUnlocks();
+        saveState();
+        render();
+        showToast(`Weekly Cap Win! +${cGain} coins & +${xGain} XP for "${habit.name}".`, 'success');
+      }
+
+      // ---- Actions: Rewards ----
+      function redeemReward(rewardId) {
+        const reward = state.rewards.find(r => r.id === rewardId);
+        if (!reward) return;
+        if (state.coins < reward.cost) {
+          showToast(`Need ${reward.cost - state.coins} more coins to redeem this.`, 'warning');
+          return;
+        }
+        if (reward.type === 'shield' && state.shields >= 3) {
+          showToast('You already hold the max of 3 Streak Shields!', 'warning');
+          return;
+        }
+
+        state.coins -= reward.cost;
+        if (reward.type === 'shield') {
+          state.shields += 1;
+        } else if (reward.type === 'eat_pass') {
+          const { rec } = getWeeklyCapRecord('h_eatout', state.selectedDate);
+          rec.bonusLimit = (rec.bonusLimit || 0) + 1;
+        }
+
+        state.redemptions.unshift({
+          id: uid('red'),
+          date: formatLocalDate(new Date()),
+          name: reward.name,
+          cost: reward.cost
+        });
+        saveState();
+        render();
+        showToast(`Redeemed "${reward.name}" for ${reward.cost} coins! Enjoy it guilt-free.`, 'success');
+      }
+
+      // ---- Actions: Penalties ----
+      function resolvePenalty(penaltyId) {
+        const p = state.penalties.find(x => x.id === penaltyId);
+        if (!p || p.resolved) return;
+        p.resolved = true;
+        p.resolvedAt = formatLocalDate(new Date());
+        if (p.jarAmount && p.jarAmount > 0) {
+          const settle = Math.min(state.jarOwed, p.jarAmount);
+          state.jarOwed = Math.max(0, state.jarOwed - settle);
+          state.jarSettled += settle;
+        }
+        saveState();
+        render();
+        showToast(`Cleared consequence: "${p.description}"`, 'success');
+      }
+
+      function settleEntireJar() {
+        if (state.jarOwed <= 0) {
+          showToast('Penalty Jar is already at $0!', 'neutral');
+          return;
+        }
+        const paid = state.jarOwed;
+        state.jarSettled += paid;
+        state.jarOwed = 0;
+        state.penalties.forEach(p => {
+          if (p.kind === 'jar' && !p.resolved) {
+            p.resolved = true;
+            p.resolvedAt = formatLocalDate(new Date());
+          }
+        });
+        saveState();
+        render();
+        showToast(`Settled $${paid} from your Penalty Jar. Clean slate!`, 'success');
+      }
+
+      function togglePhaseUnlock(phaseNum) {
+        if (phaseNum === 1) return;
+        if (state.unlockedPhases.includes(phaseNum)) {
+          state.unlockedPhases = state.unlockedPhases.filter(p => p !== phaseNum);
+          showToast(`Phase ${phaseNum} paused (locked again — no penalties while locked).`, 'neutral');
+        } else {
+          state.unlockedPhases.push(phaseNum);
+          state.unlockedPhases.sort((a, b) => a - b);
+          showToast(`Phase ${phaseNum} unlocked! Habits are now active in Today's Check-In.`, 'success');
+        }
+        saveState();
+        render();
+      }
+
+      // ---- ICS Calendar Reminders Generator ----
+      function downloadICS(includeAll = false) {
+        const habits = includeAll ? state.habits : state.habits.filter(isHabitActive);
+        const now = new Date();
+        const pad = n => String(n).padStart(2, '0');
+        const dtstamp = `${now.getUTCFullYear()}${pad(now.getUTCMonth()+1)}${pad(now.getUTCDate())}T${pad(now.getUTCHours())}${pad(now.getUTCMinutes())}00Z`;
+        const dayMap = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+
+        const lines = [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          'PRODID:-//Habit Forge//Personal Habit Reminders//EN',
+          'CALSCALE:GREGORIAN',
+          'METHOD:PUBLISH',
+          'X-WR-CALNAME:Habit Forge Reminders'
+        ];
+
+        habits.forEach((h, idx) => {
+          const [hh, mm] = (h.reminderTime || '09:00').split(':').map(Number);
+          const start = new Date();
+          start.setHours(hh, mm, 0, 0);
+          const end = new Date(start.getTime() + 15 * 60000);
+          const fmt = d => `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+
+          let rrule = 'FREQ=DAILY';
+          if (h.type === 'weekly_cap') {
+            rrule = 'FREQ=WEEKLY;BYDAY=SU';
+          } else if (h.days && h.days.length < 7 && h.days.length > 0) {
+            rrule = `FREQ=WEEKLY;BYDAY=${h.days.map(d => dayMap[d]).join(',')}`;
+          }
+
+          lines.push(
+            'BEGIN:VEVENT',
+            `UID:habitforge-${h.id}-${idx}@local`,
+            `DTSTAMP:${dtstamp}`,
+            `DTSTART:${fmt(start)}`,
+            `DTEND:${fmt(end)}`,
+            `RRULE:${rrule}`,
+            `SUMMARY:Habit: ${h.name.replace(/[,;]/g, '')}`,
+            `DESCRIPTION:${(h.note || 'Check in on Habit Forge').replace(/\n/g, ' ')} (+${h.coins} coins / +${h.xp} XP)`,
+            'BEGIN:VALARM',
+            'TRIGGER:-PT5M',
+            'ACTION:DISPLAY',
+            `DESCRIPTION:Reminder: ${h.name.replace(/[,;]/g, '')}`,
+            'END:VALARM',
+            'END:VEVENT'
+          );
+        });
+
+        lines.push('END:VCALENDAR');
+        const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = includeAll ? 'habit-forge-all-reminders.ics' : 'habit-forge-active-reminders.ics';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast(`Downloaded calendar reminders for ${habits.length} habits (.ics). Import into Google or Apple Calendar!`, 'success');
+      }
+
+      // ---- Toast ----
+      function showToast(message, tone = 'neutral') {
+        const container = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        const toneClass =
+          tone === 'success' ? 'tint-success' :
+          tone === 'error' ? 'tint-error' :
+          tone === 'warning' ? 'tint-warning' :
+          tone === 'primary' ? 'tint-primary' :
+          'bg-[var(--card)] text-[var(--foreground)] border-[var(--border)]';
+
+        el.className = `pointer-events-auto max-w-sm text-xs sm:text-sm font-medium px-3.5 py-2.5 rounded-xl border shadow-lg transition-all duration-200 ${toneClass}`;
+        el.style.backgroundColor = tone === 'neutral' ? 'var(--card)' : undefined;
+        // Ensure opaque readable backing on tinted toasts
+        el.innerHTML = `<div class="bg-[var(--card)]/90 rounded-lg px-2 py-1 -mx-2 -my-1">${esc(message)}</div>`;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(6px)';
+          setTimeout(() => el.remove(), 220);
+        }, 3200);
+      }
+
+      // ---- Modals (Add/Edit Habit, Add Reward, Log Manual Penalty) ----
+      function openModal(html) {
+        const root = document.getElementById('modal-root');
+        root.innerHTML = `
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl w-full max-w-md p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
+            ${html}
+          </div>
+        `;
+        root.classList.remove('hidden');
+        root.onclick = closeModal;
+      }
+
+      function closeModal() {
+        const root = document.getElementById('modal-root');
+        root.classList.add('hidden');
+        root.innerHTML = '';
+      }
+
+      function openHabitModal(habitId = null) {
+        const h = habitId ? state.habits.find(x => x.id === habitId) : null;
+        const isEdit = Boolean(h);
+        const days = h?.days || [0, 1, 2, 3, 4, 5, 6];
+
+        openModal(`
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-semibold">${isEdit ? 'Edit Habit' : 'Add New Habit'}</h2>
+            <button type="button" id="m-close" class="text-xs px-2 py-1 rounded-lg surface-hover text-[var(--muted-foreground)]">Close</button>
+          </div>
+          <form id="habit-form" class="space-y-3 text-xs sm:text-sm">
+            <div>
+              <label class="block text-xs text-[var(--muted-foreground)] mb-1">Habit Name</label>
+              <input name="name" required value="${esc(h?.name || '')}" placeholder="e.g., Read 20 minutes before bed" class="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" />
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs text-[var(--muted-foreground)] mb-1">Phase</label>
+                <select name="phase" class="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">
+                  <option value="1" ${h?.phase === 1 ? 'selected' : ''}>Phase 1 (Core)</option>
+                  <option value="2" ${h?.phase === 2 ? 'selected' : ''}>Phase 2 (Momentum)</option>
+                  <option value="3" ${h?.phase === 3 ? 'selected' : ''}>Phase 3 (Mastery)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs text-[var(--muted-foreground)] mb-1">Habit Type</label>
+                <select name="type" id="hf-type" class="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">
+                  <option value="check" ${(!h || h.type === 'check') ? 'selected' : ''}>Daily / Scheduled Check</option>
+                  <option value="weekly_cap" ${h?.type === 'weekly_cap' ? 'selected' : ''}>Weekly Cap (Max X/wk)</option>
+                </select>
+              </div>
+            </div>
+            <div id="hf-cap-wrap" class="${h?.type === 'weekly_cap' ? '' : 'hidden'} grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs text-[var(--muted-foreground)] mb-1">Weekly Cap Limit</label>
+                <input name="weeklyLimit" type="number" min="1" max="14" value="${h?.weeklyLimit || 2}" class="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" />
+              </div>
+              <div>
+                <label class="block text-xs text-[var(--muted-foreground)] mb-1">Unit Label</label>
+                <input name="unitLabel" value="${esc(h?.unitLabel || 'times')}" class="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs text-[var(--muted-foreground)] mb-1">Time Block</label>
+                <select name="timeBlock" class="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">
+                  <option value="morning" ${h?.timeBlock === 'morning' ? 'selected' : ''}>Morning</option>
+                  <option value="anytime" ${(!h || h.timeBlock === 'anytime') ? 'selected' : ''}>Anytime / Day</option>
+                  <option value="evening" ${h?.timeBlock === 'evening' ? 'selected' : ''}>Evening</option>
+                  <option value="weekly" ${h?.timeBlock === 'weekly' ? 'selected' : ''}>Weekly</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs text-[var(--muted-foreground)] mb-1">Reminder Time</label>
+                <input name="reminderTime" type="time" value="${h?.reminderTime || '09:00'}" class="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" />
+              </div>
+            </div>
+            <div id="hf-days-wrap" class="${h?.type === 'weekly_cap' ? 'hidden' : ''}">
+              <label class="block text-xs text-[var(--muted-foreground)] mb-1.5">Scheduled Days</label>
+              <div class="flex flex-wrap gap-1.5">
+                ${DAY_NAMES.map((dn, idx) => `
+                  <label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-[var(--border)] text-xs cursor-pointer surface-subtle">
+                    <input type="checkbox" name="days" value="${idx}" ${days.includes(idx) ? 'checked' : ''} class="accent-[var(--primary)]" />
+                    <span>${dn}</span>
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block text-xs text-[var(--muted-foreground)] mb-1">Coins (+)</label>
+                <input name="coins" type="number" min="5" max="200" value="${h?.coins || 20}" class="w-full px-2.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" />
+              </div>
+              <div>
+                <label class="block text-xs text-[var(--muted-foreground)] mb-1">XP (+)</label>
+                <input name="xp" type="number" min="5" max="200" value="${h?.xp || 25}" class="w-full px-2.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" />
+              </div>
+              <div>
+                <label class="block text-xs text-[var(--muted-foreground)] mb-1">Miss (-Coins)</label>
+                <input name="missPenalty" type="number" min="0" max="100" value="${h?.missPenalty ?? 15}" class="w-full px-2.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" />
+              </div>
+            </div>
+            <label class="flex items-center gap-2 text-xs text-[var(--muted-foreground)] cursor-pointer pt-1">
+              <input type="checkbox" name="jarTriggerOnMiss" ${h?.jarTriggerOnMiss ? 'checked' : ''} class="accent-[var(--primary)]" />
+              <span>High-stakes habit: immediately add $${h?.jarAmount || 10} to Penalty Jar on any miss</span>
+            </label>
+            <div>
+              <label class="block text-xs text-[var(--muted-foreground)] mb-1">Cue / Tip (optional)</label>
+              <input name="note" value="${esc(h?.note || '')}" placeholder="Make it easy to start..." class="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" />
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-[var(--card-border)]">
+              ${isEdit ? `<button type="button" id="hf-delete" class="text-xs font-medium px-3 py-2 rounded-xl border tint-error">Delete</button>` : '<span></span>'}
+              <div class="flex items-center gap-2">
+                <button type="button" id="hf-cancel" class="text-xs font-medium px-3 py-2 rounded-xl border border-[var(--border)] surface-hover">Cancel</button>
+                <button type="submit" class="text-xs font-medium px-4 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)]">${isEdit ? 'Save Changes' : 'Add Habit'}</button>
+              </div>
+            </div>
+          </form>
+        `);
+
+        document.getElementById('m-close').onclick = closeModal;
+        document.getElementById('hf-cancel').onclick = closeModal;
+        document.getElementById('hf-type').onchange = (e) => {
+          const isCap = e.target.value === 'weekly_cap';
+          document.getElementById('hf-cap-wrap').classList.toggle('hidden', !isCap);
+          document.getElementById('hf-days-wrap').classList.toggle('hidden', isCap);
+        };
+
+        if (isEdit) {
+          document.getElementById('hf-delete').onclick = () => {
+            state.habits = state.habits.filter(x => x.id !== habitId);
+            saveState();
+            closeModal();
+            render();
+            showToast(`Deleted "${h.name}"`, 'neutral');
+          };
+        }
+
+        document.getElementById('habit-form').onsubmit = (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const type = fd.get('type');
+          const pickedDays = fd.getAll('days').map(Number);
+          const finalDays = type === 'weekly_cap' ? [0,1,2,3,4,5,6] : (pickedDays.length ? pickedDays : [0,1,2,3,4,5,6]);
+
+          const scheduleLabel = type === 'weekly_cap'
+            ? `Max ${Number(fd.get('weeklyLimit') || 2)}x / week`
+            : finalDays.length === 7 ? 'Daily'
+            : JSON.stringify(finalDays) === '[1,2,3,4,5]' ? 'Mon–Fri'
+            : JSON.stringify(finalDays) === '[0,1,2,3,4]' ? 'Sun–Thu nights'
+            : finalDays.map(d => DAY_NAMES[d]).join(', ');
+
+          const payload = {
+            id: isEdit ? h.id : uid('h'),
+            name: String(fd.get('name')).trim(),
+            phase: Number(fd.get('phase')),
+            type,
+            timeBlock: fd.get('timeBlock'),
+            reminderTime: fd.get('reminderTime') || '09:00',
+            days: finalDays,
+            scheduleLabel,
+            coins: Math.max(1, Number(fd.get('coins') || 20)),
+            xp: Math.max(1, Number(fd.get('xp') || 25)),
+            missPenalty: Math.max(0, Number(fd.get('missPenalty') || 10)),
+            jarTriggerOnMiss: fd.get('jarTriggerOnMiss') === 'on',
+            jarAmount: h?.jarAmount || 10,
+            weeklyLimit: Number(fd.get('weeklyLimit') || 2),
+            unitLabel: String(fd.get('unitLabel') || 'times').trim(),
+            note: String(fd.get('note') || '').trim()
+          };
+
+          if (isEdit) {
+            const idx = state.habits.findIndex(x => x.id === h.id);
+            state.habits[idx] = payload;
+          } else {
+            state.habits.push(payload);
+          }
+          saveState();
+          closeModal();
+          render();
+          showToast(isEdit ? `Updated "${payload.name}"` : `Added "${payload.name}" to Phase ${payload.phase}`, 'success');
+        };
+      }
+
+      function openRewardModal(rewardId = null) {
+        const r = rewardId ? state.rewards.find(x => x.id === rewardId) : null;
+        const isEdit = Boolean(r);
+        openModal(`
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-semibold">${isEdit ? 'Edit Reward' : 'Add Milestone Reward'}</h2>
+            <button type="button" id="m-close" class="text-xs px-2 py-1 rounded-lg surface-hover text-[var(--muted-foreground)]">Close</button>
+          </div>
+          <form id="reward-form" class="space-y-3 text-xs sm:text-sm">
+            <div>
+              <label class="block text-xs text-[var(--muted-foreground)] mb-1">Reward Name</label>
+              <input name="name" required value="${esc(r?.name || '')}" placeholder="e.g., 14k gold herringbone chain or designer wallet" class="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" />
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs text-[var(--muted-foreground)] mb-1">Coin Cost</label>
+                <input name="cost" type="number" min="50" max="25000" value="${r?.cost || 2200}" required class="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" />
+              </div>
+              <div>
+                <label class="block text-xs text-[var(--muted-foreground)] mb-1">Interval Tier</label>
+                <select name="tier" class="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">
+                  <option value="biweekly" ${r?.tier === 'biweekly' ? 'selected' : ''}>2–3 Week Milestone</option>
+                  <option value="monthly" ${(!r || r.tier === 'monthly') ? 'selected' : ''}>1-Month Milestone</option>
+                  <option value="major" ${r?.tier === 'major' ? 'selected' : ''}>2–3 Month Investment</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs text-[var(--muted-foreground)] mb-1">Target Cadence Label</label>
+              <input name="cadence" value="${esc(r?.cadence || '~1 Month')}" placeholder="e.g., ~2–3 Weeks, ~1 Month, ~2 Months" class="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" />
+            </div>
+            <div>
+              <label class="block text-xs text-[var(--muted-foreground)] mb-1">Description</label>
+              <input name="desc" value="${esc(r?.desc || '')}" placeholder="Specific style, brand, or why this excites you..." class="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" />
+            </div>
+            <div class="flex justify-end gap-2 pt-2 border-t border-[var(--card-border)]">
+              <button type="button" id="rf-cancel" class="text-xs font-medium px-3 py-2 rounded-xl border border-[var(--border)] surface-hover">Cancel</button>
+              <button type="submit" class="text-xs font-medium px-4 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)]">${isEdit ? 'Save Changes' : 'Add Reward'}</button>
+            </div>
+          </form>
+        `);
+        document.getElementById('m-close').onclick = closeModal;
+        document.getElementById('rf-cancel').onclick = closeModal;
+        document.getElementById('reward-form').onsubmit = (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const payload = {
+            id: isEdit ? r.id : uid('r'),
+            name: String(fd.get('name')).trim(),
+            cost: Math.max(50, Number(fd.get('cost'))),
+            tier: fd.get('tier'),
+            cadence: String(fd.get('cadence') || '').trim() || (fd.get('tier') === 'biweekly' ? '~2–3 Weeks' : fd.get('tier') === 'monthly' ? '~1 Month' : '~2–3 Months'),
+            type: isEdit ? r.type : 'reward',
+            desc: String(fd.get('desc') || '').trim()
+          };
+          if (isEdit) {
+            const idx = state.rewards.findIndex(x => x.id === r.id);
+            state.rewards[idx] = payload;
+          } else {
+            state.rewards.push(payload);
+          }
+          saveState();
+          closeModal();
+          render();
+          showToast(isEdit ? `Updated "${payload.name}"` : `Added "${payload.name}" to your Reward Store!`, 'success');
+        };
+      }
+
+      function openManualPenaltyModal() {
+        openModal(`
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-semibold">Log Accountability Consequence</h2>
+            <button type="button" id="m-close" class="text-xs px-2 py-1 rounded-lg surface-hover text-[var(--muted-foreground)]">Close</button>
+          </div>
+          <form id="pen-form" class="space-y-3 text-xs sm:text-sm">
+            <div>
+              <label class="block text-xs text-[var(--muted-foreground)] mb-1">Consequence Type</label>
+              <select name="kind" id="pf-kind" class="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">
+                <option value="privilege">Privilege Lock (pause a treat/indulgence)</option>
+                <option value="chore">Extra Chore / Reset Task</option>
+                <option value="jar">Penalty Jar ($ Real Stakes)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-[var(--muted-foreground)] mb-1">Description</label>
+              <input name="description" required placeholder="e.g., No TikTok tomorrow / $10 for ordering takeout" class="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" />
+            </div>
+            <div id="pf-jar-wrap" class="hidden">
+              <label class="block text-xs text-[var(--muted-foreground)] mb-1">Dollar Amount ($)</label>
+              <input name="jarAmount" type="number" min="1" max="500" value="${state.jarAmountDefault}" class="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" />
+            </div>
+            <div>
+              <label class="block text-xs text-[var(--muted-foreground)] mb-1">Reason / Trigger</label>
+              <input name="reason" placeholder="e.g., Weekly completion below 70%" class="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" />
+            </div>
+            <div class="flex justify-end gap-2 pt-2 border-t border-[var(--card-border)]">
+              <button type="button" id="pf-cancel" class="text-xs font-medium px-3 py-2 rounded-xl border border-[var(--border)] surface-hover">Cancel</button>
+              <button type="submit" class="text-xs font-medium px-4 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)]">Log Consequence</button>
+            </div>
+          </form>
+        `);
+        document.getElementById('m-close').onclick = closeModal;
+        document.getElementById('pf-cancel').onclick = closeModal;
+        document.getElementById('pf-kind').onchange = (e) => {
+          document.getElementById('pf-jar-wrap').classList.toggle('hidden', e.target.value !== 'jar');
+        };
+        document.getElementById('pen-form').onsubmit = (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const kind = fd.get('kind');
+          const jarAmount = kind === 'jar' ? Math.max(1, Number(fd.get('jarAmount') || 5)) : 0;
+          if (jarAmount > 0) state.jarOwed += jarAmount;
+          state.penalties.unshift({
+            id: uid('pen'),
+            date: state.selectedDate,
+            habitName: 'Manual Check-In',
+            reason: String(fd.get('reason') || 'Self-accountability').trim(),
+            kind,
+            description: String(fd.get('description')).trim(),
+            jarAmount,
+            resolved: false
+          });
+          saveState();
+          closeModal();
+          render();
+          showToast('Accountability consequence logged.', 'warning');
+        };
+      }
+
+      // ---- Render Header ----
+      function renderHeader() {
+        const { current, next, pct } = getLevelInfo(state.xp);
+        const maxPhase = Math.max(...state.unlockedPhases);
+        document.getElementById('phase-badge').textContent = `Phase ${maxPhase} of 3 Active`;
+        document.getElementById('stat-level-name').textContent = `Lv.${current.level} ${current.name}`;
+        document.getElementById('stat-xp').textContent = `${state.xp} XP`;
+        document.getElementById('stat-xp-next').textContent = next ? `/ ${next.xp}` : 'MAX';
+        document.getElementById('stat-xp-bar').style.width = `${pct}%`;
+
+        const coinsEl = document.getElementById('stat-coins');
+        const coinsTag = document.getElementById('stat-coins-tag');
+        const coinsSub = document.getElementById('stat-coins-sub');
+        const goalBar = document.getElementById('stat-goal-bar');
+        const pinnedGoal = state.rewards.find(r => r.id === state.pinnedGoalId) || state.rewards.find(r => r.type === 'reward');
+
+        coinsEl.textContent = state.coins.toLocaleString();
+        if (state.coins < 0) {
+          coinsEl.className = 'text-lg sm:text-xl font-bold tabular-nums text-[var(--error)]';
+          coinsTag.textContent = 'Coin Debt';
+          coinsTag.className = 'text-xs font-medium text-[var(--error)]';
+          coinsSub.textContent = 'Earn back to 0 to save for goals';
+          goalBar.style.width = '0%';
+        } else if (pinnedGoal) {
+          const gPct = Math.min(100, Math.max(0, Math.round((state.coins / pinnedGoal.cost) * 100)));
+          coinsEl.className = 'text-lg sm:text-xl font-bold tabular-nums text-[var(--foreground)]';
+          coinsTag.textContent = `${gPct}% to Goal`;
+          coinsTag.className = 'text-xs font-medium text-[var(--success)] tabular-nums';
+          coinsSub.textContent = state.coins >= pinnedGoal.cost
+            ? `Ready: ${pinnedGoal.name}!`
+            : `${pinnedGoal.name} (${(pinnedGoal.cost - state.coins).toLocaleString()}c left)`;
+          goalBar.style.width = `${gPct}%`;
+        } else {
+          coinsEl.className = 'text-lg sm:text-xl font-bold tabular-nums text-[var(--foreground)]';
+          coinsTag.textContent = 'Spendable';
+          coinsTag.className = 'text-xs font-medium text-[var(--success)]';
+          coinsSub.textContent = 'Pin a milestone in Reward Store';
+          goalBar.style.width = '0%';
+        }
+
+        document.getElementById('stat-shields').textContent = state.shields;
+
+        const openLocks = state.penalties.filter(p => !p.resolved);
+        document.getElementById('stat-jar').textContent = `$${state.jarOwed}`;
+        document.getElementById('stat-debts').textContent = `${openLocks.length} active lock${openLocks.length === 1 ? '' : 's'}`;
+        const pBadge = document.getElementById('stat-penalty-badge');
+        const pTile = document.getElementById('tile-penalties');
+        const pDot = document.getElementById('stat-penalty-dot');
+        const navDot = document.getElementById('nav-penalty-dot');
+        if (openLocks.length > 0 || state.jarOwed > 0) {
+          pBadge.textContent = 'Action Needed';
+          pBadge.className = 'text-xs font-semibold text-[var(--error)]';
+          pTile.classList.remove('tile-clear');
+          pTile.classList.add('tile-alert');
+          pDot.className = 'w-2 h-2 rounded-full bg-[var(--error)]';
+          navDot.textContent = openLocks.length || `$${state.jarOwed}`;
+          navDot.classList.remove('hidden');
+        } else {
+          pBadge.textContent = 'All Clear';
+          pBadge.className = 'text-xs font-semibold text-[var(--success)]';
+          pTile.classList.remove('tile-alert');
+          pTile.classList.add('tile-clear');
+          pDot.className = 'w-2 h-2 rounded-full bg-[var(--success)]';
+          navDot.classList.add('hidden');
+        }
+
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+          const active = btn.dataset.tab === state.activeTab;
+          btn.classList.toggle('tab-active', active);
+          if (!active) {
+            btn.classList.add('bg-[var(--background)]', 'text-[var(--foreground)]', 'surface-hover');
+          } else {
+            btn.classList.remove('bg-[var(--background)]', 'text-[var(--foreground)]', 'surface-hover');
+          }
+        });
+      }
+
+      // ---- Render Tab 1: Today ----
+      function renderTodayTab() {
+        const dStr = state.selectedDate;
+        const today = formatLocalDate(new Date());
+
+        // 7-day strip ending at today
+        const weekDates = [];
+        for (let i = -6; i <= 0; i++) weekDates.push(addDays(today, i));
+
+        const activeCheckHabits = state.habits.filter(h => h.type === 'check' && isHabitActive(h));
+        const scheduledToday = activeCheckHabits.filter(h => isScheduledOn(h, dStr));
+        const restToday = activeCheckHabits.filter(h => !isScheduledOn(h, dStr));
+        const doneCount = scheduledToday.filter(h => getLog(dStr, h.id)?.status === 'done').length;
+        const pctToday = scheduledToday.length ? Math.round((doneCount / scheduledToday.length) * 100) : 100;
+
+        const activeCaps = state.habits.filter(h => h.type === 'weekly_cap' && isHabitActive(h));
+        const lockedHabits = state.habits.filter(h => !isHabitActive(h));
+        const openPenalties = state.penalties.filter(p => !p.resolved);
+
+        const blocks = [
+          { key: 'morning', title: 'Morning Anchor', badgeCls: 'tint-warning', dotCls: 'bg-[var(--warning)]' },
+          { key: 'anytime', title: 'Daily Core', badgeCls: 'tint-c2', dotCls: 'bg-[var(--chart-2)]' },
+          { key: 'evening', title: 'Evening Wind-Down', badgeCls: 'tint-c3', dotCls: 'bg-[var(--chart-3)]' },
+          { key: 'weekly', title: 'Weekly Ritual', badgeCls: 'tint-c5', dotCls: 'bg-[var(--chart-5)]' }
+        ];
+
+        const habitRowHTML = (h, opts = {}) => {
+          const log = getLog(dStr, h.id);
+          const status = log?.status || null;
+          const streak = getStreak(h, dStr);
+          const misses = getConsecutiveMisses(h, dStr);
+          const isLocked = opts.locked;
+          const isRest = opts.rest;
+
+          const rowSurface =
+            status === 'done' ? 'row-done' :
+            status === 'miss' ? 'row-miss' :
+            status === 'shield' ? 'row-shield' :
+            'border-[var(--card-border)] bg-[var(--background)]';
+
+          const blockDot =
+            h.timeBlock === 'morning' ? 'bg-[var(--warning)]' :
+            h.timeBlock === 'anytime' ? 'bg-[var(--chart-2)]' :
+            h.timeBlock === 'evening' ? 'bg-[var(--chart-3)]' :
+            'bg-[var(--chart-5)]';
+
+          return `
+            <div class="rounded-xl border ${rowSurface} p-3 sm:p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors">
+              <div class="space-y-1 min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="w-2 h-2 rounded-full ${status === 'done' ? 'bg-[var(--success)]' : blockDot} shrink-0"></span>
+                  <span class="font-medium text-sm ${status === 'done' ? 'line-through text-[var(--muted-foreground)]' : 'text-[var(--foreground)]'}">${esc(h.name)}</span>
+                  <span class="text-xs px-2 py-0.5 rounded-full border border-[var(--card-border)] text-[var(--muted-foreground)]">${esc(h.scheduleLabel)}</span>
+                  ${streak >= 2 ? `<span class="text-xs font-semibold px-2 py-0.5 rounded-full border tint-warning tabular-nums">${streak}d streak</span>` : ''}
+                  ${misses >= 2 && !isLocked ? `<span class="text-xs font-semibold px-2 py-0.5 rounded-full border tint-error">Drift (${misses}d)</span>` : ''}
+                  ${isLocked ? `<span class="text-xs px-2 py-0.5 rounded-full border tint-c1">Phase ${h.phase} Bonus</span>` : ''}
+                  ${isRest ? `<span class="text-xs px-2 py-0.5 rounded-full border border-[var(--card-border)] text-[var(--muted-foreground)]">Rest Day</span>` : ''}
+                </div>
+                <div class="flex items-center gap-2 flex-wrap text-xs">
+                  <span class="px-2 py-0.5 rounded-md border tint-warning font-medium tabular-nums">+${isLocked ? Math.round(h.coins * 0.6) : h.coins} coins</span>
+                  <span class="px-2 py-0.5 rounded-md border tint-c1 font-medium tabular-nums">+${isLocked ? Math.round(h.xp * 0.6) : h.xp} XP</span>
+                  ${!isLocked ? `<span class="text-[var(--muted-foreground)] tabular-nums">Miss: −${h.missPenalty}c${h.jarTriggerOnMiss ? ` / +$${h.jarAmount || 10} jar` : ''}</span>` : '<span class="text-[var(--muted-foreground)]">No penalty while locked</span>'}
+                </div>
+                ${h.note ? `<p class="text-xs text-[var(--muted-foreground)]">${esc(h.note)}</p>` : ''}
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button data-action="log" data-id="${h.id}" data-status="done" class="btn-transition text-xs font-semibold px-3 py-1.5 rounded-lg border ${status === 'done' ? 'bg-[var(--success)] text-[var(--primary-foreground)] border-[var(--success)]' : 'tint-success hover:opacity-90'}">
+                  ${status === 'done' ? 'Done ✓' : 'Done'}
+                </button>
+                ${!isLocked && !isRest ? `
+                  <button data-action="log" data-id="${h.id}" data-status="shield" title="Use 1 Streak Shield" class="btn-transition text-xs font-medium px-2.5 py-1.5 rounded-lg border ${status === 'shield' ? 'tint-c2 font-semibold' : 'border-[var(--border)] surface-hover text-[var(--muted-foreground)]'}">
+                    Shield
+                  </button>
+                  <button data-action="log" data-id="${h.id}" data-status="miss" class="btn-transition text-xs font-medium px-2.5 py-1.5 rounded-lg border ${status === 'miss' ? 'tint-error font-semibold' : 'border-[var(--border)] surface-hover text-[var(--muted-foreground)]'}">
+                    Missed
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        };
+
+        const weeklyCapCardHTML = (h, locked = false) => {
+          const { rec } = getWeeklyCapRecord(h.id, dStr);
+          const effLimit = h.weeklyLimit + (rec.bonusLimit || 0);
+          const over = rec.count > effLimit;
+          const pct = Math.min(100, Math.round((rec.count / Math.max(1, effLimit)) * 100));
+          return `
+            <div class="rounded-xl border ${over ? 'row-miss' : 'border-[var(--card-border)] bg-[var(--background)]'} p-3.5 space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="font-medium text-sm">${esc(h.name)}</span>
+                    ${locked ? `<span class="text-xs px-2 py-0.5 rounded-full border tint-c5">Phase ${h.phase} Preview</span>` : ''}
+                    ${rec.bonusLimit ? `<span class="text-xs px-2 py-0.5 rounded-full border tint-success">+${rec.bonusLimit} Pass</span>` : ''}
+                  </div>
+                  <p class="text-xs text-[var(--muted-foreground)] mt-0.5">${esc(h.note)}</p>
+                </div>
+                <span class="text-sm font-bold px-2.5 py-0.5 rounded-lg border tabular-nums shrink-0 ${over ? 'tint-error' : rec.count === effLimit ? 'tint-warning' : 'tint-success'}">${rec.count} / ${effLimit}</span>
+              </div>
+              <div class="w-full h-2 rounded-full progress-track overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-300 ${over ? 'bg-[var(--error)]' : rec.count === effLimit ? 'bg-[var(--warning)]' : 'bar-daily'}" style="width: ${pct}%"></div>
+              </div>
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-center gap-1.5">
+                  <button data-action="cap" data-id="${h.id}" data-delta="-1" class="btn-transition text-xs font-medium px-2.5 py-1.5 rounded-lg border border-[var(--border)] surface-hover" ${rec.count <= 0 ? 'disabled' : ''}>−1</button>
+                  <button data-action="cap" data-id="${h.id}" data-delta="1" class="btn-transition text-xs font-medium px-3 py-1.5 rounded-lg border ${over ? 'tint-error' : 'border-[var(--border)] surface-hover'}">+1 Log ${esc(h.unitLabel || 'use')}</button>
+                </div>
+                <button data-action="claim-cap" data-id="${h.id}" class="btn-transition text-xs font-medium px-3 py-1.5 rounded-lg border ${rec.claimed ? 'tint-success' : over ? 'border-[var(--border)] text-[var(--muted-foreground)]' : 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'}" ${rec.claimed || over ? 'disabled' : ''}>
+                  ${rec.claimed ? 'Weekly Bonus Claimed ✓' : over ? 'Over Cap This Week' : `Claim +${locked ? Math.round(h.coins*0.6) : h.coins}c Bonus`}
+                </button>
+              </div>
+            </div>
+          `;
+        };
+
+        return `
+          ${openPenalties.length > 0 ? `
+            <div class="rounded-2xl border tint-error p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="space-y-0.5">
+                <p class="text-xs sm:text-sm font-semibold">Active Accountability Alert (${openPenalties.length})</p>
+                <p class="text-xs opacity-90">${esc(openPenalties[0].description)}${openPenalties.length > 1 ? ` (+${openPenalties.length - 1} more)` : ''}</p>
+              </div>
+              <button data-goto="penalties" class="btn-transition text-xs font-medium px-3 py-1.5 rounded-lg bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] shrink-0">View &amp; Clear</button>
+            </div>
+          ` : ''}
+
+          <!-- Date Picker + Daily Progress Card -->
+          <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="text-base font-semibold">${formatShortDate(dStr)}</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">${parseLocalDate(dStr).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</p>
+              </div>
+              <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                ${weekDates.map(wd => {
+                  const d = parseLocalDate(wd);
+                  const active = wd === dStr;
+                  const sched = activeCheckHabits.filter(h => isScheduledOn(h, wd));
+                  const done = sched.filter(h => getLog(wd, h.id)?.status === 'done').length;
+                  const allDone = sched.length > 0 && done === sched.length;
+                  return `
+                    <button data-date="${wd}" class="btn-transition flex flex-col items-center px-2.5 py-1.5 rounded-xl border text-xs min-w-[46px] ${active ? 'tab-active' : allDone ? 'tint-success' : 'border-[var(--border)] bg-[var(--background)] surface-hover'}">
+                      <span class="opacity-80">${DAY_NAMES[d.getDay()]}</span>
+                      <span class="font-semibold tabular-nums">${d.getDate()}</span>
+                      <span class="w-1.5 h-1.5 rounded-full mt-0.5 ${allDone ? 'bg-[var(--success)]' : done > 0 ? 'bg-[var(--warning)]' : 'opacity-20 bg-[var(--foreground)]'}"></span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Today's completion meter -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-[var(--muted-foreground)]">Active scheduled habits completed</span>
+                <span class="font-semibold tabular-nums ${pctToday === 100 ? 'text-[var(--success)]' : 'text-[var(--foreground)]'}">${doneCount} / ${scheduledToday.length} (${pctToday}%)</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full progress-track overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-300 bar-daily" style="width: ${pctToday}%"></div>
+              </div>
+            </div>
+
+            <!-- Grouped Active Check Habits -->
+            <div class="space-y-4 pt-1">
+              ${blocks.map(b => {
+                const items = scheduledToday.filter(h => h.timeBlock === b.key);
+                if (!items.length) return '';
+                return `
+                  <div class="space-y-2">
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${b.badgeCls} inline-flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full ${b.dotCls}"></span>
+                        ${b.title}
+                      </span>
+                    </div>
+                    <div class="space-y-2">
+                      ${items.map(h => habitRowHTML(h)).join('')}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+
+              ${restToday.length ? `
+                <div class="space-y-2 pt-1">
+                  <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Scheduled Rest Today (Optional Bonus)</h3>
+                  <div class="space-y-2">
+                    ${restToday.map(h => habitRowHTML(h, { rest: true })).join('')}
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          </section>
+
+          <!-- Weekly Allowance Budgets (Eating Out & Drinking) -->
+          ${activeCaps.length ? `
+            <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-base font-semibold">Weekly Allowance Budgets</h2>
+                  <p class="text-xs text-[var(--muted-foreground)]">Week of ${getWeekKey(dStr)} (Mon–Sun). Stay at or under your cap to claim Sunday's bonus.</p>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                ${activeCaps.map(h => weeklyCapCardHTML(h, false)).join('')}
+              </div>
+            </section>
+          ` : ''}
+
+          <!-- Optional Locked Habits Drawer -->
+          ${lockedHabits.length ? `
+            <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-sm font-semibold">Upcoming Locked Habits (${lockedHabits.length})</h2>
+                  <p class="text-xs text-[var(--muted-foreground)]">No penalties while locked — expand to log early bonus wins or unlock phases in the Phases tab.</p>
+                </div>
+                <button id="btn-toggle-locked" class="btn-transition text-xs font-medium px-3 py-1.5 rounded-xl border tint-c1 shrink-0">
+                  ${state.showBonusLocked ? 'Hide Locked Habits' : 'Show for Bonus Wins'}
+                </button>
+              </div>
+              ${state.showBonusLocked ? `
+                <div class="space-y-2 pt-1">
+                  ${lockedHabits.filter(h => h.type === 'check').map(h => habitRowHTML(h, { locked: true })).join('')}
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+                    ${lockedHabits.filter(h => h.type === 'weekly_cap').map(h => weeklyCapCardHTML(h, true)).join('')}
+                  </div>
+                </div>
+              ` : ''}
+            </section>
+          ` : ''}
+        `;
+      }
+
+      // ---- Render Tab 2: Phases & Habits ----
+      function renderPhasesTab() {
+        const today = formatLocalDate(new Date());
+        const last7 = [];
+        for (let i = -6; i <= 0; i++) last7.push(addDays(today, i));
+
+        const phaseMeta = [
+          {
+            num: 1,
+            title: 'Phase 1 — Foundation Anchors',
+            badgeCls: 'tint-c2',
+            washCls: 'phase-wash-1',
+            unlockText: 'Active from Day 1',
+            why: 'Sleep guardrails, daily affirmations, PT recovery, 10k steps, and cutting DoorDash create immediate wins and free up energy + cash.'
+          },
+          {
+            num: 2,
+            title: 'Phase 2 — Momentum & Structure',
+            badgeCls: 'tint-c1',
+            washCls: 'phase-wash-2',
+            unlockText: 'Auto-unlocks at Level 2 (200 XP) — or unlock anytime',
+            why: 'Builds on your 11pm cutoff and 8:30am anchor by adding phone-free bed, daily reading, and Sunday meal planning.'
+          },
+          {
+            num: 3,
+            title: 'Phase 3 — Mastery & Weekly Budgets',
+            badgeCls: 'tint-c5',
+            washCls: 'phase-wash-3',
+            unlockText: 'Auto-unlocks at Level 3 (550 XP) — or unlock anytime',
+            why: 'With Sunday meal prep in place, sticking to 2x/wk eating out, 1x/wk drinking, and daily spending logs becomes much easier.'
+          }
+        ];
+
+        return `
+          <div class="space-y-4">
+            ${phaseMeta.map(pm => {
+              const unlocked = state.unlockedPhases.includes(pm.num);
+              const items = state.habits.filter(h => h.phase === pm.num);
+              return `
+                <section class="${pm.washCls} border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3.5">
+                  <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                    <div class="space-y-1">
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border ${pm.badgeCls}">Phase ${pm.num}</span>
+                        <h2 class="text-base font-semibold">${pm.title.replace(/^Phase \d — /, '')}</h2>
+                        <span class="text-xs font-medium px-2.5 py-0.5 rounded-full border ${unlocked ? 'tint-success' : 'border-[var(--border)] text-[var(--muted-foreground)]'}">
+                          ${unlocked ? 'Active' : 'Locked'}
+                        </span>
+                      </div>
+                      <p class="text-xs text-[var(--muted-foreground)]">${pm.why}</p>
+                      <p class="text-xs text-[var(--muted-foreground)] opacity-80">${pm.unlockText}</p>
+                    </div>
+                    ${pm.num > 1 ? `
+                      <button data-unlock-phase="${pm.num}" class="btn-transition text-xs font-medium px-3.5 py-2 rounded-xl border shrink-0 ${unlocked ? 'border-[var(--border)] bg-[var(--background)] surface-hover text-[var(--muted-foreground)]' : 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'}">
+                        ${unlocked ? 'Pause Phase' : 'Unlock Phase Now'}
+                      </button>
+                    ` : ''}
+                  </div>
+
+                  <div class="space-y-2">
+                    ${items.map(h => {
+                      const streak = getStreak(h, today);
+                      return `
+                        <div class="rounded-xl border border-[var(--card-border)] bg-[var(--background)] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                          <div class="space-y-1 min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap">
+                              <span class="text-sm font-medium">${esc(h.name)}</span>
+                              <span class="text-xs px-2 py-0.5 rounded-full border border-[var(--card-border)] text-[var(--muted-foreground)]">${esc(h.scheduleLabel)}</span>
+                              ${h.type === 'check' && streak > 0 ? `<span class="text-xs px-2 py-0.5 rounded-full border tint-success tabular-nums">${streak}d streak</span>` : ''}
+                            </div>
+                            <p class="text-xs text-[var(--muted-foreground)] tabular-nums">+${h.coins} coins &middot; +${h.xp} XP &middot; Miss: -${h.missPenalty}c${h.jarTriggerOnMiss ? ` / +$${h.jarAmount || 10} jar` : ''}</p>
+                          </div>
+                          <div class="flex items-center gap-3 shrink-0">
+                            ${h.type === 'check' ? `
+                              <div class="flex items-center gap-1" title="Last 7 days">
+                                ${last7.map(d => {
+                                  const st = getLog(d, h.id)?.status;
+                                  const sched = isScheduledOn(h, d);
+                                  const cls = st === 'done' ? 'bg-[var(--success)]' : st === 'miss' ? 'bg-[var(--error)]' : st === 'shield' ? 'bg-[var(--primary)]' : sched ? 'progress-track' : 'opacity-20 progress-track';
+                                  return `<span class="w-3.5 h-3.5 rounded-sm ${cls}" title="${d}: ${st || (sched ? 'unlogged' : 'rest')}"></span>`;
+                                }).join('')}
+                              </div>
+                            ` : `<span class="text-xs text-[var(--muted-foreground)]">Weekly Budget</span>`}
+                            <button data-edit-habit="${h.id}" class="btn-transition text-xs font-medium px-2.5 py-1.5 rounded-lg border border-[var(--border)] surface-hover">Edit</button>
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </section>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      // ---- Render Tab 3: Reward Store ----
+      function renderRewardsTab() {
+        const tiers = [
+          { key: 'monthly', title: '1-Month Milestones (Your Core Goals)', badgeCls: 'tint-warning', dotCls: 'bg-[var(--warning)]', barCls: 'bar-gold' },
+          { key: 'major', title: '2–3 Month Investment Milestones', badgeCls: 'tint-c5', dotCls: 'bg-[var(--chart-5)]', barCls: 'bar-gold' },
+          { key: 'biweekly', title: '2–3 Week Checkpoints', badgeCls: 'tint-c2', dotCls: 'bg-[var(--chart-2)]', barCls: 'bar-daily' },
+          { key: 'utility', title: 'Protection & Flexibility Power-Ups', badgeCls: 'tint-c1', dotCls: 'bg-[var(--chart-1)]', barCls: 'bar-xp' }
+        ];
+
+        const pinned = state.rewards.find(r => r.id === state.pinnedGoalId) || state.rewards.find(r => r.type === 'reward');
+        const pinnedPct = pinned ? Math.min(100, Math.max(0, Math.round((state.coins / pinned.cost) * 100))) : 0;
+        const pinnedLeft = pinned ? Math.max(0, pinned.cost - state.coins) : 0;
+        // Estimate average weekly coin earning based on currently unlocked phases (~80% consistency + streaks)
+        const estWeekly = state.unlockedPhases.includes(3) ? 780 : state.unlockedPhases.includes(2) ? 640 : 440;
+        const estWeeksLeft = pinnedLeft > 0 ? Math.max(0.5, Math.round((pinnedLeft / estWeekly) * 2) / 2) : 0;
+
+        return `
+          <div class="space-y-4">
+            <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="text-base font-semibold">Milestone Reward Store</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">Spaced for 2–3 week, monthly, and heirloom milestones—no tiny weekly distractions.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-semibold px-3 py-2 rounded-xl border ${state.coins < 0 ? 'tint-error' : 'tint-warning'} tabular-nums">Balance: ${state.coins.toLocaleString()} coins</span>
+                <button id="btn-add-reward" class="btn-transition text-xs font-medium px-3 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)]">+ Add Reward</button>
+              </div>
+            </section>
+
+            ${pinned ? `
+              <section class="goal-spotlight border rounded-2xl p-4 sm:p-5 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                  <div class="space-y-1">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border tint-warning">★ Active Pinned Goal</span>
+                      ${pinned.cadence ? `<span class="text-xs font-medium px-2 py-0.5 rounded-full border tint-c5">${esc(pinned.cadence)}</span>` : ''}
+                    </div>
+                    <h3 class="text-base sm:text-lg font-semibold">${esc(pinned.name)}</h3>
+                    <p class="text-xs text-[var(--muted-foreground)]">${esc(pinned.desc)}</p>
+                  </div>
+                  <div class="text-left sm:text-right shrink-0">
+                    <div class="text-lg font-bold tabular-nums">${Math.max(0, state.coins).toLocaleString()} / ${pinned.cost.toLocaleString()} <span class="text-xs font-normal text-[var(--muted-foreground)]">coins</span></div>
+                    <p class="text-xs text-[var(--muted-foreground)] tabular-nums">
+                      ${pinnedLeft === 0 ? 'Unlocked & ready to claim!' : `${pinnedLeft.toLocaleString()}c left (~${estWeeksLeft} wk${estWeeksLeft === 1 ? '' : 's'} at 80% pace)`}
+                    </p>
+                  </div>
+                </div>
+                <div class="w-full h-2.5 rounded-full progress-track overflow-hidden">
+                  <div class="h-full rounded-full transition-all duration-300 ${pinnedLeft === 0 ? 'bg-[var(--success)]' : 'bar-gold'}" style="width: ${pinnedPct}%"></div>
+                </div>
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="text-[var(--muted-foreground)] tabular-nums">${pinnedPct}% funded by your daily habits</span>
+                  <button data-redeem="${pinned.id}" class="btn-transition text-xs font-medium px-3.5 py-1.5 rounded-lg ${state.coins >= pinned.cost ? 'bg-[var(--success)] text-[var(--primary-foreground)]' : 'border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)]'}" ${state.coins >= pinned.cost ? '' : 'disabled'}>
+                    ${state.coins >= pinned.cost ? 'Claim This Milestone!' : 'Keep Stacking Coins'}
+                  </button>
+                </div>
+              </section>
+            ` : ''}
+
+            ${tiers.map(t => {
+              const list = state.rewards.filter(r => r.tier === t.key);
+              if (!list.length) return '';
+              return `
+                <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${t.badgeCls} inline-flex items-center gap-1.5">
+                      <span class="w-1.5 h-1.5 rounded-full ${t.dotCls}"></span>
+                      ${t.title}
+                    </span>
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    ${list.map(r => {
+                      const canAfford = state.coins >= r.cost && !(r.type === 'shield' && state.shields >= 3);
+                      const pct = Math.min(100, Math.max(0, Math.round((state.coins / r.cost) * 100)));
+                      const isPinned = state.pinnedGoalId === r.id;
+                      return `
+                        <div class="rounded-xl border ${isPinned ? 'goal-spotlight' : 'border-[var(--card-border)] bg-[var(--background)]'} p-3.5 flex flex-col justify-between gap-3">
+                          <div class="space-y-1">
+                            <div class="flex items-start justify-between gap-2">
+                              <div class="space-y-1 min-w-0">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                  <span class="font-medium text-sm">${esc(r.name)}</span>
+                                  ${r.cadence ? `<span class="text-xs px-2 py-0.5 rounded-full border ${t.badgeCls}">${esc(r.cadence)}</span>` : ''}
+                                </div>
+                              </div>
+                              <span class="text-xs font-bold px-2 py-0.5 rounded-lg border tint-warning tabular-nums shrink-0">${r.cost.toLocaleString()}c</span>
+                            </div>
+                            <p class="text-xs text-[var(--muted-foreground)]">${esc(r.desc)}</p>
+                          </div>
+                          <div class="space-y-2">
+                            <div class="w-full h-1.5 rounded-full progress-track overflow-hidden">
+                              <div class="h-full rounded-full ${canAfford ? 'bg-[var(--success)]' : t.barCls}" style="width: ${pct}%"></div>
+                            </div>
+                            <div class="flex items-center justify-between gap-2 flex-wrap">
+                              <span class="text-xs text-[var(--muted-foreground)] tabular-nums">
+                                ${r.type === 'shield' && state.shields >= 3 ? 'Max 3 held' : canAfford ? 'Ready to redeem!' : `${(r.cost - state.coins).toLocaleString()}c needed (${pct}%)`}
+                              </span>
+                              <div class="flex items-center gap-1.5">
+                                ${r.type === 'reward' ? `
+                                  <button data-pin-reward="${r.id}" class="btn-transition text-xs px-2 py-1 rounded-lg border ${isPinned ? 'tint-warning font-semibold' : 'border-[var(--border)] surface-hover text-[var(--muted-foreground)]'}">${isPinned ? 'Pinned ★' : 'Pin Goal'}</button>
+                                  <button data-edit-reward="${r.id}" class="text-xs px-2 py-1 rounded-lg text-[var(--muted-foreground)] surface-hover">Edit</button>
+                                  <button data-del-reward="${r.id}" class="text-xs px-2 py-1 rounded-lg text-[var(--muted-foreground)] surface-hover" title="Delete reward">Remove</button>
+                                ` : ''}
+                                <button data-redeem="${r.id}" class="btn-transition text-xs font-medium px-3 py-1.5 rounded-lg ${canAfford ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'border border-[var(--border)] text-[var(--muted-foreground)]'}" ${canAfford ? '' : 'disabled'}>Redeem</button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </section>
+              `;
+            }).join('')}
+
+            <!-- Redemption History -->
+            <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-2.5">
+              <h3 class="text-sm font-semibold">Redemption History (${state.redemptions.length})</h3>
+              ${state.redemptions.length === 0
+                ? `<p class="text-xs text-[var(--muted-foreground)]">No milestones redeemed yet. Every clean day brings your Coach purse and gold pieces closer!</p>`
+                : `<div class="space-y-1.5">
+                    ${state.redemptions.slice(0, 12).map(rd => `
+                      <div class="flex items-center justify-between text-xs py-2 px-3 rounded-xl surface-subtle">
+                        <span class="font-medium">${esc(rd.name)}</span>
+                        <span class="text-[var(--muted-foreground)] tabular-nums">-${rd.cost.toLocaleString()}c &middot; ${rd.date}</span>
+                      </div>
+                    `).join('')}
+                  </div>`
+              }
+            </section>
+          </div>
+        `;
+      }
+
+      // ---- Render Tab 4: Penalties & Jar ----
+      function renderPenaltiesTab() {
+        const active = state.penalties.filter(p => !p.resolved);
+        const past = state.penalties.filter(p => p.resolved);
+
+        return `
+          <div class="space-y-4">
+            <!-- Escalation Ladder Explanation -->
+            <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-base font-semibold">Graduated Consequence System</h2>
+                  <p class="text-xs text-[var(--muted-foreground)]">One off-day shouldn't wreck your week—but straying has real, clear consequences.</p>
+                </div>
+                <button id="btn-log-penalty" class="btn-transition text-xs font-medium px-3 py-2 rounded-xl border tint-error shrink-0">+ Log Manual Penalty</button>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+                <div class="rounded-xl border tint-warning p-3 space-y-1">
+                  <span class="font-semibold">Level 1: Slip (1 Miss)</span>
+                  <p class="text-[var(--foreground)] opacity-80">Deducts the habit's Coin penalty (can go into Coin Debt). Or spend 1 Streak Shield to freeze cleanly.</p>
+                </div>
+                <div class="rounded-xl border tint-c5 p-3 space-y-1">
+                  <span class="font-semibold">Level 2: Drift (2 Days in a Row)</span>
+                  <p class="text-[var(--foreground)] opacity-80">Auto-assigns a natural consequence matched to the habit you drifted on until you mark it served.</p>
+                </div>
+                <div class="rounded-xl border tint-error p-3 space-y-1">
+                  <span class="font-semibold">Level 3: Red Card (3+ Days / Cap / DoorDash)</span>
+                  <p class="text-[var(--foreground)] opacity-80">Adds $${state.jarAmountDefault}–$10 to your Month-End Charity Penalty Jar + natural reset lock.</p>
+                </div>
+              </div>
+              <div class="rounded-xl border border-[var(--card-border)] bg-[var(--background)] p-3 space-y-1.5 text-xs">
+                <span class="font-semibold text-[var(--foreground)]">Your Habit-Matched Consequences</span>
+                <ul class="text-[var(--muted-foreground)] space-y-1 list-disc pl-4">
+                  <li><strong class="text-[var(--foreground)]">TikTok / Phone in Bed / 8:30am Wake-Up drift:</strong> 24-hour TikTok / social media ban</li>
+                  <li><strong class="text-[var(--foreground)]">DoorDash relapse or Eating Out &gt; 2x/wk:</strong> +$10 Charity Jar + lose 1 Eating-Out slot next week</li>
+                  <li><strong class="text-[var(--foreground)]">PT / Stretching or 10k Steps drift:</strong> Extra 2,500 steps or extra 15-min stretch/mobility reset tomorrow</li>
+                  <li><strong class="text-[var(--foreground)]">Spending / Drinking / General drift:</strong> No fun/impulse shopping until 3 clean days in a row + 5-min drift reset note</li>
+                </ul>
+              </div>
+            </section>
+
+            <!-- Penalty Jar Card -->
+            <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3.5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="space-y-1">
+                  <h3 class="text-base font-semibold">Real-Stakes Penalty Jar</h3>
+                  <p class="text-xs text-[var(--muted-foreground)]">Rule: ${esc(state.jarRule)}</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button id="btn-settle-jar" class="btn-transition text-xs font-medium px-3.5 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)]" ${state.jarOwed <= 0 ? 'disabled' : ''}>
+                    Mark $${state.jarOwed} Paid / Settled
+                  </button>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                <div class="rounded-xl border border-[var(--card-border)] p-3 bg-[var(--background)]">
+                  <span class="text-xs text-[var(--muted-foreground)]">Currently Owed</span>
+                  <div class="text-xl font-bold tabular-nums mt-0.5 ${state.jarOwed > 0 ? 'text-[var(--error)]' : 'text-[var(--success)]'}">$${state.jarOwed}</div>
+                </div>
+                <div class="rounded-xl border border-[var(--card-border)] p-3 bg-[var(--background)]">
+                  <span class="text-xs text-[var(--muted-foreground)]">Lifetime Settled</span>
+                  <div class="text-xl font-bold tabular-nums mt-0.5">$${state.jarSettled}</div>
+                </div>
+                <div class="col-span-2 sm:col-span-1 rounded-xl border border-[var(--card-border)] p-3 bg-[var(--background)] space-y-1">
+                  <label class="text-xs text-[var(--muted-foreground)] block">Default Drift Stake ($)</label>
+                  <input id="input-jar-default" type="number" min="1" max="100" value="${state.jarAmountDefault}" class="w-full text-sm font-semibold px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]" />
+                </div>
+              </div>
+              <div>
+                <label class="text-xs text-[var(--muted-foreground)] block mb-1">Where does Penalty Jar money go?</label>
+                <input id="input-jar-rule" value="${esc(state.jarRule)}" class="w-full text-xs sm:text-sm px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" />
+              </div>
+            </section>
+
+            <!-- Active Consequences Queue -->
+            <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
+              <h3 class="text-sm font-semibold">Active Locks &amp; Debts (${active.length})</h3>
+              ${active.length === 0
+                ? `<div class="rounded-xl border tint-success p-3.5 text-xs font-medium">No active privilege locks or chore debts. Keep the streak rolling!</div>`
+                : `<div class="space-y-2">
+                    ${active.map(p => `
+                      <div class="rounded-xl border border-[var(--error)] bg-[var(--background)] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="space-y-0.5">
+                          <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-xs font-semibold uppercase px-2 py-0.5 rounded-full border tint-error">${p.kind === 'jar' ? `$${p.jarAmount} Jar` : p.kind === 'privilege' ? 'Privilege Lock' : 'Extra Chore'}</span>
+                            <span class="text-sm font-medium">${esc(p.description)}</span>
+                          </div>
+                          <p class="text-xs text-[var(--muted-foreground)]">${esc(p.habitName)} &middot; ${esc(p.reason)} &middot; ${p.date}</p>
+                        </div>
+                        <button data-resolve-pen="${p.id}" class="btn-transition text-xs font-medium px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] shrink-0">Mark Served ✓</button>
+                      </div>
+                    `).join('')}
+                  </div>`
+              }
+            </section>
+
+            <!-- Resolved History -->
+            ${past.length ? `
+              <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-2.5">
+                <h3 class="text-sm font-semibold">Served &amp; Settled History (${past.length})</h3>
+                <div class="space-y-1.5">
+                  ${past.slice(0, 10).map(p => `
+                    <div class="flex items-center justify-between text-xs py-2 px-3 rounded-xl surface-subtle text-[var(--muted-foreground)]">
+                      <span class="line-through">${esc(p.description)}</span>
+                      <span class="shrink-0 ml-2">Cleared ${p.resolvedAt || p.date}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </section>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      // ---- Render Tab 5: Reminders & Data ----
+      function renderRemindersTab() {
+        const sorted = [...state.habits].sort((a, b) => (a.reminderTime || '23:59').localeCompare(b.reminderTime || '23:59'));
+
+        return `
+          <div class="space-y-4">
+            <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                <div class="space-y-1">
+                  <h2 class="text-base font-semibold">Daily Routine &amp; Calendar Reminders</h2>
+                  <p class="text-xs text-[var(--muted-foreground)]">Export a ready-to-import <code>.ics</code> file for Google Calendar or Apple Calendar so your phone nudges you right on cue.</p>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap shrink-0">
+                  <button id="btn-ics-active" class="btn-transition text-xs font-medium px-3.5 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)]">Download Active Phase (.ics)</button>
+                  <button id="btn-ics-all" class="btn-transition text-xs font-medium px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] surface-hover">Download All ${state.habits.length} (.ics)</button>
+                </div>
+              </div>
+
+              <div class="space-y-2">
+                ${sorted.map(h => {
+                  const active = isHabitActive(h);
+                  return `
+                    <div class="rounded-xl border border-[var(--card-border)] bg-[var(--background)] p-3 flex items-center justify-between gap-3">
+                      <div class="flex items-center gap-3 min-w-0">
+                        <span class="text-xs font-mono font-semibold px-2.5 py-1 rounded-lg surface-subtle tabular-nums shrink-0">${esc(h.reminderTime || '09:00')}</span>
+                        <div class="min-w-0">
+                          <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-sm font-medium truncate">${esc(h.name)}</span>
+                            <span class="text-xs px-2 py-0.5 rounded-full border ${active ? 'tint-success' : 'border-[var(--border)] text-[var(--muted-foreground)]'}">${active ? 'Active' : `Phase ${h.phase}`}</span>
+                          </div>
+                          <p class="text-xs text-[var(--muted-foreground)]">${esc(h.scheduleLabel)} &middot; ${esc(h.note || '')}</p>
+                        </div>
+                      </div>
+                      <button data-edit-habit="${h.id}" class="btn-transition text-xs font-medium px-2.5 py-1.5 rounded-lg border border-[var(--border)] surface-hover shrink-0">Time</button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </section>
+
+            <!-- Friction Design Tips tailored to their exact habits -->
+            <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-2.5">
+              <h3 class="text-sm font-semibold">High-Leverage Environment Setup (for Your Exact List)</h3>
+              <ul class="text-xs text-[var(--muted-foreground)] space-y-1.5 list-disc pl-5">
+                <li><strong class="text-[var(--foreground)]">No TikTok past 11pm, No phone in bed &amp; Daily reading:</strong> Plug your charger across the room and leave your book on your pillow—reading becomes the automatic replacement for bedtime scrolling, and <strong class="text-[var(--foreground)]">Out of bed by 8:30am</strong> gets effortless.</li>
+                <li><strong class="text-[var(--foreground)]">Daily affirmations &amp; PT/stretching:</strong> Keep 3–5 affirmations on a sticky note by your bathroom mirror so you say them right after waking up, then roll straight into stretching.</li>
+                <li><strong class="text-[var(--foreground)]">No DoorDash &amp; Eating out ≤2x/wk:</strong> Delete DoorDash from your phone and keep 2 emergency 10-minute meals in the freezer for tired weeknights.</li>
+              </ul>
+            </section>
+
+            <!-- Backup & Reset -->
+            <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
+              <div>
+                <h3 class="text-sm font-semibold">Save &amp; Backup Data</h3>
+                <p class="text-xs text-[var(--muted-foreground)]">Progress saves automatically in your browser. Export a JSON snapshot anytime to move devices or keep a backup.</p>
+              </div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <button id="btn-export-json" class="btn-transition text-xs font-medium px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] surface-hover">Export JSON Backup</button>
+                <label class="btn-transition text-xs font-medium px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] surface-hover cursor-pointer">
+                  Import JSON
+                  <input id="input-import-json" type="file" accept="application/json" class="hidden" />
+                </label>
+                <button id="btn-reset-all" class="btn-transition text-xs font-medium px-3 py-2 rounded-xl border tint-error ml-auto">Reset All Data</button>
+              </div>
+            </section>
+          </div>
+        `;
+      }
+
+      // ---- Main Render & Event Wiring ----
+      function render() {
+        renderHeader();
+        const root = document.getElementById('tab-content');
+        if (state.activeTab === 'today') root.innerHTML = renderTodayTab();
+        else if (state.activeTab === 'phases') root.innerHTML = renderPhasesTab();
+        else if (state.activeTab === 'rewards') root.innerHTML = renderRewardsTab();
+        else if (state.activeTab === 'penalties') root.innerHTML = renderPenaltiesTab();
+        else if (state.activeTab === 'reminders') root.innerHTML = renderRemindersTab();
+        wireContentEvents();
+      }
+
+      function wireContentEvents() {
+        document.querySelectorAll('[data-action="log"]').forEach(btn => {
+          btn.onclick = () => setHabitStatus(btn.dataset.id, state.selectedDate, btn.dataset.status);
+        });
+        document.querySelectorAll('[data-action="cap"]').forEach(btn => {
+          btn.onclick = () => adjustWeeklyCap(btn.dataset.id, Number(btn.dataset.delta));
+        });
+        document.querySelectorAll('[data-action="claim-cap"]').forEach(btn => {
+          btn.onclick = () => claimWeeklyCapBonus(btn.dataset.id);
+        });
+        document.querySelectorAll('[data-date]').forEach(btn => {
+          btn.onclick = () => {
+            state.selectedDate = btn.dataset.date;
+            saveState();
+            render();
+          };
+        });
+        document.querySelectorAll('[data-goto]').forEach(btn => {
+          btn.onclick = () => {
+            state.activeTab = btn.dataset.goto;
+            saveState();
+            render();
+          };
+        });
+        document.querySelectorAll('[data-unlock-phase]').forEach(btn => {
+          btn.onclick = () => togglePhaseUnlock(Number(btn.dataset.unlockPhase));
+        });
+        document.querySelectorAll('[data-edit-habit]').forEach(btn => {
+          btn.onclick = () => openHabitModal(btn.dataset.editHabit);
+        });
+        document.querySelectorAll('[data-redeem]').forEach(btn => {
+          btn.onclick = () => redeemReward(btn.dataset.redeem);
+        });
+        document.querySelectorAll('[data-pin-reward]').forEach(btn => {
+          btn.onclick = () => {
+            state.pinnedGoalId = btn.dataset.pinReward;
+            const r = state.rewards.find(x => x.id === state.pinnedGoalId);
+            saveState();
+            render();
+            if (r) showToast(`Pinned "${r.name}" as your active milestone goal!`, 'primary');
+          };
+        });
+        document.querySelectorAll('[data-edit-reward]').forEach(btn => {
+          btn.onclick = () => openRewardModal(btn.dataset.editReward);
+        });
+        document.querySelectorAll('[data-del-reward]').forEach(btn => {
+          btn.onclick = () => {
+            const delId = btn.dataset.delReward;
+            state.rewards = state.rewards.filter(r => r.id !== delId);
+            if (state.pinnedGoalId === delId) {
+              state.pinnedGoalId = state.rewards.find(r => r.type === 'reward')?.id || null;
+            }
+            saveState();
+            render();
+            showToast('Reward removed.', 'neutral');
+          };
+        });
+        document.querySelectorAll('[data-resolve-pen]').forEach(btn => {
+          btn.onclick = () => resolvePenalty(btn.dataset.resolvePen);
+        });
+
+        const toggleLocked = document.getElementById('btn-toggle-locked');
+        if (toggleLocked) {
+          toggleLocked.onclick = () => {
+            state.showBonusLocked = !state.showBonusLocked;
+            saveState();
+            render();
+          };
+        }
+
+        const addRewardBtn = document.getElementById('btn-add-reward');
+        if (addRewardBtn) addRewardBtn.onclick = () => openRewardModal(null);
+
+        const logPenBtn = document.getElementById('btn-log-penalty');
+        if (logPenBtn) logPenBtn.onclick = openManualPenaltyModal;
+
+        const settleJarBtn = document.getElementById('btn-settle-jar');
+        if (settleJarBtn) settleJarBtn.onclick = settleEntireJar;
+
+        const jarDefInput = document.getElementById('input-jar-default');
+        if (jarDefInput) {
+          jarDefInput.onchange = (e) => {
+            state.jarAmountDefault = Math.max(1, Number(e.target.value || 5));
+            saveState();
+            showToast(`Default drift stake updated to $${state.jarAmountDefault}.`, 'neutral');
+          };
+        }
+
+        const jarRuleInput = document.getElementById('input-jar-rule');
+        if (jarRuleInput) {
+          jarRuleInput.onchange = (e) => {
+            state.jarRule = e.target.value.trim() || 'Transfer to savings';
+            saveState();
+          };
+        }
+
+        const icsActive = document.getElementById('btn-ics-active');
+        if (icsActive) icsActive.onclick = () => downloadICS(false);
+        const icsAll = document.getElementById('btn-ics-all');
+        if (icsAll) icsAll.onclick = () => downloadICS(true);
+
+        const expBtn = document.getElementById('btn-export-json');
+        if (expBtn) {
+          expBtn.onclick = () => {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `habit-forge-backup-${formatLocalDate(new Date())}.json`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            showToast('Exported JSON backup!', 'success');
+          };
+        }
+
+        const impInput = document.getElementById('input-import-json');
+        if (impInput) {
+          impInput.onchange = (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+              try {
+                const imported = JSON.parse(reader.result);
+                if (!Array.isArray(imported.habits)) throw new Error('Invalid backup');
+                state = { ...getDefaultState(), ...imported };
+                saveState();
+                render();
+                showToast('Backup restored successfully!', 'success');
+              } catch {
+                showToast('Could not read backup file. Make sure it is a Habit Forge JSON export.', 'error');
+              }
+            };
+            reader.readAsText(file);
+          };
+        }
+
+        const resetBtn = document.getElementById('btn-reset-all');
+        if (resetBtn) {
+          resetBtn.onclick = () => {
+            if (!confirm('Reset all habits, coins, XP, and history back to starter defaults?')) return;
+            state = getDefaultState();
+            saveState();
+            render();
+            showToast('Reset to fresh starter state.', 'neutral');
+          };
+        }
+      }
+
+      // Wire Static Header Controls
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.onclick = () => {
+          state.activeTab = btn.dataset.tab;
+          saveState();
+          render();
+        };
+      });
+      document.getElementById('btn-add-habit-top').onclick = () => openHabitModal(null);
+      document.getElementById('btn-quick-ics').onclick = () => downloadICS(false);
+
+      const fsBtn = document.getElementById('btn-fullscreen');
+      const fsLabel = document.getElementById('btn-fullscreen-label');
+      function syncFsLabel() {
+        fsLabel.textContent = document.fullscreenElement ? 'Exit Full Screen' : 'Full Screen';
+      }
+      document.addEventListener('fullscreenchange', syncFsLabel);
+      fsBtn.onclick = async () => {
+        try {
+          if (document.fullscreenElement) {
+            await document.exitFullscreen();
+          } else if (document.documentElement.requestFullscreen) {
+            await document.documentElement.requestFullscreen();
+          } else {
+            throw new Error('unsupported');
+          }
+        } catch {
+          showToast('Side-panel fullscreen is blocked here — click "Save App (.html)" to open full-screen in your browser!', 'primary');
+        }
+      };
+
+      const THEME_KEY = "habit_forge_theme";
+      function applyTheme(mode) {
+        document.documentElement.setAttribute("data-theme", mode);
+        const lbl = document.getElementById("btn-theme-label");
+        if (lbl) lbl.textContent = mode === "dark" ? "Light Mode" : "Dark Mode";
+      }
+      const savedTheme = localStorage.getItem(THEME_KEY) || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      applyTheme(savedTheme);
+      document.getElementById("btn-theme-toggle").onclick = () => {
+        const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        localStorage.setItem(THEME_KEY, next);
+        applyTheme(next);
+      };
+
+      render();
+    })();
+  </script>
+</body>
+</html>
