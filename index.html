@@ -10,66 +10,113 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Habit Forge" />
-  <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#fff9f5" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    :root {
-      --background: #f8fafc;
+    :root,
+    [data-palette="blush"] {
+      --background: #fff9f5;
       --card: #ffffff;
-      --border: #e2e8f0;
-      --card-border: #e2e8f0;
-      --foreground: #0f172a;
-      --muted-foreground: #64748b;
-      --primary: #2563eb;
+      --border: #f0dce2;
+      --card-border: #f3e2e7;
+      --foreground: #2c1e26;
+      --muted-foreground: #7a6270;
+      --primary: #d94c73;
       --primary-foreground: #ffffff;
-      --success: #16a34a;
-      --warning: #d97706;
-      --error: #e11d48;
-      --chart-1: #2563eb;
-      --chart-2: #0d9488;
-      --chart-3: #4f46e5;
+      --success: #1f9d73;
+      --warning: #d48817;
+      --error: #dc3f5b;
+      --chart-1: #9b6be8;
+      --chart-2: #22a38a;
+      --chart-3: #4f86e8;
       --chart-4: #eab308;
-      --chart-5: #ec4899;
+      --chart-5: #eb5e88;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       font-size: 14px;
     }
-    [data-theme="dark"] {
-      --background: #0b1120;
-      --card: #111827;
-      --border: #1f2937;
-      --card-border: #263143;
-      --foreground: #f1f5f9;
-      --muted-foreground: #94a3b8;
-      --primary: #3b82f6;
+    [data-palette="matcha"] {
+      --background: #fafbf4;
+      --card: #ffffff;
+      --border: #dfe7d3;
+      --card-border: #e5ecdb;
+      --foreground: #1e2a22;
+      --muted-foreground: #5f7165;
+      --primary: #2f8f66;
       --primary-foreground: #ffffff;
-      --success: #22c55e;
-      --warning: #f59e0b;
+      --success: #249664;
+      --warning: #d9822b;
+      --error: #dc4c54;
+      --chart-1: #3b9c75;
+      --chart-2: #2d9cb0;
+      --chart-3: #e87a5d;
+      --chart-4: #e5a922;
+      --chart-5: #d96b8a;
+    }
+    [data-palette="pastel"] {
+      --background: #f6f8ff;
+      --card: #ffffff;
+      --border: #dfe4f7;
+      --card-border: #e5e9fa;
+      --foreground: #1f2240;
+      --muted-foreground: #666c94;
+      --primary: #635bff;
+      --primary-foreground: #ffffff;
+      --success: #18a57a;
+      --warning: #e09119;
+      --error: #e64572;
+      --chart-1: #635bff;
+      --chart-2: #18a57a;
+      --chart-3: #3b96f3;
+      --chart-4: #f2b705;
+      --chart-5: #ec5b99;
+    }
+    [data-palette="dusk"] {
+      --background: #1b1826;
+      --card: #252134;
+      --border: #38324c;
+      --card-border: #3d3652;
+      --foreground: #f6f3fb;
+      --muted-foreground: #b4acc9;
+      --primary: #f06d95;
+      --primary-foreground: #ffffff;
+      --success: #34d399;
+      --warning: #fbbf24;
       --error: #fb7185;
-      --chart-1: #60a5fa;
+      --chart-1: #a78bfa;
       --chart-2: #2dd4bf;
-      --chart-3: #818cf8;
+      --chart-3: #60a5fa;
       --chart-4: #facc15;
       --chart-5: #f472b6;
     }
     * { box-sizing: border-box; }
     body {
       background:
-        radial-gradient(circle at 12% 0%, color-mix(in srgb, var(--chart-1) 9%, transparent), transparent 42%),
-        radial-gradient(circle at 90% 8%, color-mix(in srgb, var(--chart-5) 8%, transparent), transparent 40%),
+        radial-gradient(circle at 8% 0%, color-mix(in srgb, var(--chart-5) 14%, transparent), transparent 44%),
+        radial-gradient(circle at 92% 4%, color-mix(in srgb, var(--chart-4) 13%, transparent), transparent 42%),
+        radial-gradient(circle at 50% 100%, color-mix(in srgb, var(--chart-2) 10%, transparent), transparent 48%),
         var(--background);
       color: var(--foreground);
       margin: 0;
       padding: 0;
       line-height: 1.5;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    header, section {
+      box-shadow: 0 2px 14px color-mix(in srgb, var(--foreground) 5%, transparent);
     }
     .hero-header {
       background: linear-gradient(
         135deg,
-        color-mix(in srgb, var(--chart-1) 11%, var(--card)) 0%,
-        color-mix(in srgb, var(--chart-2) 7%, var(--card)) 52%,
-        color-mix(in srgb, var(--chart-5) 10%, var(--card)) 100%
+        color-mix(in srgb, var(--chart-5) 10%, var(--card)) 0%,
+        color-mix(in srgb, var(--chart-4) 8%, var(--card)) 52%,
+        color-mix(in srgb, var(--chart-2) 9%, var(--card)) 100%
       );
+    }
+    .palette-btn-active {
+      background: color-mix(in srgb, var(--primary) 15%, var(--card));
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 40%, transparent);
+      font-weight: 600;
     }
     .surface-subtle {
       background: color-mix(in srgb, var(--foreground) 4%, transparent);
@@ -231,13 +278,27 @@
           <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">Build momentum in phases. Stack Coins toward your Coach purse &amp; gold jewelry; keep drift in check.</p>
         </div>
         <div class="flex items-center gap-2 flex-wrap shrink-0">
+          <div id="palette-picker" class="flex items-center gap-1 p-1 rounded-xl border border-[var(--border)] bg-[var(--background)]" role="group" aria-label="Color theme">
+            <button data-palette="blush" title="Blush &amp; Gold (Light)" class="palette-btn btn-transition text-xs px-2 py-1 rounded-lg border border-transparent flex items-center gap-1">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:#eb5e88"></span>
+              <span>Blush</span>
+            </button>
+            <button data-palette="matcha" title="Matcha &amp; Peach (Light)" class="palette-btn btn-transition text-xs px-2 py-1 rounded-lg border border-transparent flex items-center gap-1">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:#2f8f66"></span>
+              <span>Matcha</span>
+            </button>
+            <button data-palette="pastel" title="Pastel Pop (Light)" class="palette-btn btn-transition text-xs px-2 py-1 rounded-lg border border-transparent flex items-center gap-1">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:#635bff"></span>
+              <span>Pastel</span>
+            </button>
+            <button data-palette="dusk" title="Cozy Dusk (Soft Dark)" class="palette-btn btn-transition text-xs px-2 py-1 rounded-lg border border-transparent flex items-center gap-1">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:#38324c"></span>
+              <span>Dusk</span>
+            </button>
+          </div>
           <button id="btn-fullscreen" class="btn-transition text-xs font-medium px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] surface-hover text-[var(--foreground)] flex items-center gap-1.5" title="Toggle full screen">
             <svg class="w-3.5 h-3.5 shrink-0 text-[var(--chart-2)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
             <span id="btn-fullscreen-label">Full Screen</span>
-          </button>
-          <button id="btn-theme-toggle" class="btn-transition text-xs font-medium px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] surface-hover text-[var(--foreground)] flex items-center gap-1.5" title="Switch light / dark theme">
-            <svg class="w-3.5 h-3.5 shrink-0 text-[var(--warning)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-            <span id="btn-theme-label">Dark Mode</span>
           </button>
           <button id="btn-quick-ics" class="btn-transition text-xs font-medium px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] surface-hover text-[var(--foreground)] flex items-center gap-1.5" title="Download recurring calendar reminders (.ics)">
             <svg class="w-3.5 h-3.5 shrink-0 text-[var(--chart-1)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
@@ -2486,19 +2547,25 @@
         }
       };
 
-      const THEME_KEY = "habit_forge_theme";
-      function applyTheme(mode) {
-        document.documentElement.setAttribute("data-theme", mode);
-        const lbl = document.getElementById("btn-theme-label");
-        if (lbl) lbl.textContent = mode === "dark" ? "Light Mode" : "Dark Mode";
+      const PALETTE_KEY = "habit_forge_palette_v2";
+      const PALETTE_META = { blush: "#fff9f5", matcha: "#fafbf4", pastel: "#f6f8ff", dusk: "#1b1826" };
+      function applyPalette(name) {
+        const valid = PALETTE_META[name] ? name : "blush";
+        document.documentElement.setAttribute("data-palette", valid);
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) metaTheme.setAttribute("content", PALETTE_META[valid]);
+        document.querySelectorAll(".palette-btn").forEach(btn => {
+          btn.classList.toggle("palette-btn-active", btn.dataset.palette === valid);
+        });
       }
-      const savedTheme = localStorage.getItem(THEME_KEY) || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-      applyTheme(savedTheme);
-      document.getElementById("btn-theme-toggle").onclick = () => {
-        const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-        localStorage.setItem(THEME_KEY, next);
-        applyTheme(next);
-      };
+      applyPalette(localStorage.getItem(PALETTE_KEY) || "blush");
+      document.querySelectorAll(".palette-btn").forEach(btn => {
+        btn.onclick = () => {
+          const next = btn.dataset.palette;
+          localStorage.setItem(PALETTE_KEY, next);
+          applyPalette(next);
+        };
+      });
 
       render();
     })();
