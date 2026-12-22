@@ -428,8 +428,8 @@
     (() => {
       'use strict';
 
-      const STORAGE_KEY = 'habit_forge_v5_state';
-      const LEGACY_KEYS = ['habit_forge_v4_state', 'habit_forge_v3_state', 'habit_forge_v2_state', 'habit_forge_v1_state'];
+      const STORAGE_KEY = 'habit_forge_v6_state';
+      const LEGACY_KEYS = ['habit_forge_v5_state', 'habit_forge_v4_state', 'habit_forge_v3_state', 'habit_forge_v2_state', 'habit_forge_v1_state'];
 
       const LEVELS = [
         { level: 1, name: 'Starter', xp: 0, unlocksPhase: 1 },
@@ -490,6 +490,10 @@
         return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
       }
 
+      const VACATION_PAUSE_DEFAULTS = new Set([
+        'h_wake830', 'h_nodoordash', 'h_nophonebed', 'h_mealplan', 'h_spending', 'h_eatout', 'h_drinking'
+      ]);
+
       function getDefaultState() {
         return {
           xp: 0,
@@ -503,8 +507,10 @@
           selectedDate: formatLocalDate(new Date()),
           activeTab: 'today',
           showBonusLocked: false,
+          // vacationDays[dateStr] = 'partial' (pauses routine/home habits) | 'all' (pauses all habits)
+          vacationDays: {},
           habits: [
-            // PHASE 1: Foundation Anchors (Sleep, Recovery, Impulse Control)
+            // PHASE 1: Foundation Anchors (Sleep, Recovery, Impulse Control, Eating Out Cap)
             {
               id: 'h_wake830',
               name: 'Out of bed by 8:30am (M–F)',
@@ -518,6 +524,7 @@
               xp: 20,
               missPenalty: 10,
               jarTriggerOnMiss: false,
+              pauseOnVacation: true,
               note: 'Put phone/alarm across the room. Feet on floor before 8:30.'
             },
             {
@@ -533,6 +540,7 @@
               xp: 15,
               missPenalty: 5,
               jarTriggerOnMiss: false,
+              pauseOnVacation: false,
               note: '1–2 minutes out loud right after getting up or brushing your teeth.'
             },
             {
@@ -548,6 +556,7 @@
               xp: 25,
               missPenalty: 15,
               jarTriggerOnMiss: false,
+              pauseOnVacation: false,
               note: 'Even a 10-minute abbreviated set counts on busy days.'
             },
             {
@@ -563,6 +572,7 @@
               xp: 20,
               missPenalty: 10,
               jarTriggerOnMiss: false,
+              pauseOnVacation: false,
               note: 'Set an 11:00pm App Limit or Downtime lock to remove friction.'
             },
             {
@@ -579,9 +589,9 @@
               missPenalty: 20,
               jarTriggerOnMiss: true,
               jarAmount: 10,
+              pauseOnVacation: true,
               note: 'Delete the app or keep a quick 10-min backup meal in the freezer.'
             },
-
             {
               id: 'h_steps',
               name: '10k steps a day',
@@ -595,7 +605,26 @@
               xp: 30,
               missPenalty: 15,
               jarTriggerOnMiss: false,
+              pauseOnVacation: false,
               note: 'Check step count at 4:30pm so you still have time for an evening walk.'
+            },
+            {
+              id: 'h_eatout',
+              name: 'Only eating out 2x a week',
+              phase: 1,
+              type: 'weekly_cap',
+              weeklyLimit: 2,
+              unitLabel: 'meals out',
+              timeBlock: 'weekly',
+              reminderTime: '18:00',
+              days: [0, 1, 2, 3, 4, 5, 6],
+              scheduleLabel: 'Max 2x / week',
+              coins: 40,
+              xp: 45,
+              missPenalty: 30,
+              jarAmount: 10,
+              pauseOnVacation: true,
+              note: 'Log each restaurant/takeout meal. Staying at or under 2 by Sunday earns the weekly bonus.'
             },
 
             // PHASE 2: Momentum & Structure
@@ -612,6 +641,7 @@
               xp: 25,
               missPenalty: 15,
               jarTriggerOnMiss: false,
+              pauseOnVacation: true,
               note: 'Charge phone outside arm\'s reach before getting into bed.'
             },
             {
@@ -627,6 +657,7 @@
               xp: 20,
               missPenalty: 10,
               jarTriggerOnMiss: false,
+              pauseOnVacation: false,
               note: 'Keep your book on your nightstand—even 5 pages or 5 minutes counts and replaces bedtime scrolling.'
             },
             {
@@ -642,6 +673,7 @@
               xp: 40,
               missPenalty: 20,
               jarTriggerOnMiss: false,
+              pauseOnVacation: true,
               note: 'Pick 4–5 dinners + grocery list on Sunday so weekdays stay effortless.'
             },
 
@@ -659,24 +691,8 @@
               xp: 20,
               missPenalty: 10,
               jarTriggerOnMiss: false,
+              pauseOnVacation: true,
               note: '2-minute nightly log of everything spent today ($0 days still count!).'
-            },
-            {
-              id: 'h_eatout',
-              name: 'Only eating out 2x a week',
-              phase: 3,
-              type: 'weekly_cap',
-              weeklyLimit: 2,
-              unitLabel: 'meals out',
-              timeBlock: 'weekly',
-              reminderTime: '18:00',
-              days: [0, 1, 2, 3, 4, 5, 6],
-              scheduleLabel: 'Max 2x / week',
-              coins: 40,
-              xp: 45,
-              missPenalty: 30,
-              jarAmount: 10,
-              note: 'Log each restaurant/takeout meal. Staying at or under 2 by Sunday earns the weekly bonus.'
             },
             {
               id: 'h_drinking',
@@ -693,6 +709,7 @@
               xp: 45,
               missPenalty: 30,
               jarAmount: 10,
+              pauseOnVacation: true,
               note: 'Log each day you drink. Staying at or under 1x/week earns the Sunday bonus.'
             }
           ],
@@ -736,6 +753,7 @@
             return {
               ...def,
               ...parsed,
+              vacationDays: parsed.vacationDays || {},
               selectedDate: parsed.selectedDate || formatLocalDate(new Date()),
               awardedLevelShields: parsed.awardedLevelShields || { 1: true }
             };
@@ -746,19 +764,23 @@
             const legacy = JSON.parse(legacyRaw);
             const existingHabits = Array.isArray(legacy.habits) ? [...legacy.habits] : [...def.habits];
             const existingIds = new Set(existingHabits.map(h => h.id));
-            ['h_affirmations', 'h_reading'].forEach(newId => {
+            ['h_affirmations', 'h_reading', 'h_eatout'].forEach(newId => {
               if (!existingIds.has(newId)) {
                 const found = def.habits.find(h => h.id === newId);
                 if (found) existingHabits.push(found);
               }
             });
             existingHabits.forEach(h => {
-              if (h.id === 'h_steps') h.phase = 1;
+              if (h.id === 'h_steps' || h.id === 'h_eatout') h.phase = 1;
+              if (typeof h.pauseOnVacation !== 'boolean') {
+                h.pauseOnVacation = VACATION_PAUSE_DEFAULTS.has(h.id);
+              }
             });
             return {
               ...def,
               ...legacy,
               habits: existingHabits,
+              vacationDays: legacy.vacationDays || {},
               rewards: key === 'habit_forge_v1_state' ? def.rewards : (legacy.rewards || def.rewards),
               pinnedGoalId: legacy.pinnedGoalId || def.pinnedGoalId,
               consequencePool: def.consequencePool,
@@ -832,6 +854,42 @@
         return habit.days.includes(dow);
       }
 
+      function getVacationMode(dateStr) {
+        return state.vacationDays?.[dateStr] || null; // null | 'partial' | 'all'
+      }
+
+      function isPausedOnDate(habit, dateStr) {
+        const mode = getVacationMode(dateStr);
+        if (!mode) return false;
+        if (mode === 'all') return true;
+        return Boolean(habit.pauseOnVacation);
+      }
+
+      function toggleVacationDay(dateStr) {
+        if (!state.vacationDays) state.vacationDays = {};
+        if (state.vacationDays[dateStr]) {
+          delete state.vacationDays[dateStr];
+          showToast(`Turned off Vacation / Holiday mode for ${formatShortDate(dateStr)}.`, 'neutral');
+        } else {
+          state.vacationDays[dateStr] = 'partial';
+          showToast(`Vacation / Holiday ON for ${formatShortDate(dateStr)} — routine habits paused & streaks protected!`, 'primary');
+        }
+        saveState();
+        render();
+      }
+
+      function setVacationMode(dateStr, mode) {
+        if (!state.vacationDays) state.vacationDays = {};
+        if (!mode) {
+          delete state.vacationDays[dateStr];
+        } else {
+          state.vacationDays[dateStr] = mode;
+        }
+        saveState();
+        render();
+        showToast(mode === 'all' ? 'All habits paused for this Vacation / Holiday day (streaks safe!).' : 'Routine & home habits paused; gentle wellness habits stay active.', 'primary');
+      }
+
       function getLog(dateStr, habitId) {
         return state.logs[dateStr]?.[habitId] || null;
       }
@@ -844,10 +902,11 @@
 
         for (let i = 0; i < 180; i++) {
           const scheduled = isScheduledOn(habit, cursor);
+          const paused = isPausedOnDate(habit, cursor);
           const entry = getLog(cursor, habit.id);
 
-          if (!scheduled) {
-            // Bonus completion on unscheduled day still counts, otherwise skip seamlessly
+          if (!scheduled || paused) {
+            // Bonus completion on unscheduled or vacation day still counts, otherwise preserve streak seamlessly
             if (entry?.status === 'done') streak += 1;
             cursor = addDays(cursor, -1);
             continue;
@@ -878,7 +937,7 @@
         let misses = 0;
         let cursor = refDateStr;
         for (let i = 0; i < 30; i++) {
-          if (!isScheduledOn(habit, cursor)) {
+          if (!isScheduledOn(habit, cursor) || isPausedOnDate(habit, cursor)) {
             cursor = addDays(cursor, -1);
             continue;
           }
@@ -930,6 +989,7 @@
         const habit = state.habits.find(h => h.id === habitId);
         if (!habit) return;
         const active = isHabitActive(habit);
+        const paused = isPausedOnDate(habit, dateStr);
 
         if (!state.logs[dateStr]) state.logs[dateStr] = {};
         const prev = state.logs[dateStr][habitId] || null;
@@ -980,7 +1040,7 @@
         }
 
         if (targetStatus === 'done') {
-          // Locked phase bonus gives half XP/Coins with no penalty pressure
+          // Locked phase bonus gives 60% XP/Coins; vacation bonus gives full reward!
           let coinsGain = active ? habit.coins : Math.round(habit.coins * 0.6);
           let xpGain = active ? habit.xp : Math.round(habit.xp * 0.6);
 
@@ -1018,12 +1078,11 @@
         }
 
         if (targetStatus === 'miss') {
-          if (!active) {
-            // Locked phase habits don't penalize
+          if (!active || paused) {
             state.logs[dateStr][habitId] = { status: 'miss', coinsDelta: 0, xpDelta: 0 };
             saveState();
             render();
-            showToast(`Logged skip for locked habit "${habit.name}" (no penalty while locked).`, 'neutral');
+            showToast(paused ? `Paused for Vacation / Holiday — no penalty for "${habit.name}".` : `Logged skip for locked habit "${habit.name}" (no penalty while locked).`, 'neutral');
             return;
           }
 
@@ -1055,7 +1114,6 @@
             penaltyMsg += ` & +$${amt} Charity Jar + ${cons.label}`;
           } else if (consecutive >= 3) {
             const amt = state.jarAmountDefault;
-            const cons = pickConsequence(habit);
             const pId = uid('pen');
             state.jarOwed += amt;
             state.penalties.unshift({
@@ -1104,27 +1162,32 @@
         if (nextCount === rec.count) return;
         const prevCount = rec.count;
         rec.count = nextCount;
+        const paused = isPausedOnDate(habit, state.selectedDate);
 
-        // Going over the cap triggers immediate penalty if habit is active
+        // Going over the cap triggers immediate penalty if habit is active & not paused for Vacation/Holiday
         if (delta > 0 && nextCount > effLimit && isHabitActive(habit)) {
-          const coinPen = Math.abs(habit.missPenalty || 30);
-          const jarAmt = habit.jarAmount || 10;
-          state.coins -= coinPen;
-          state.jarOwed += jarAmt;
-          rec.overPenalties = (rec.overPenalties || 0) + 1;
+          if (paused) {
+            showToast(`Vacation / Holiday mode active — logged ${habit.name} (${nextCount}/${effLimit}) with no cap penalty!`, 'primary');
+          } else {
+            const coinPen = Math.abs(habit.missPenalty || 30);
+            const jarAmt = habit.jarAmount || 10;
+            state.coins -= coinPen;
+            state.jarOwed += jarAmt;
+            rec.overPenalties = (rec.overPenalties || 0) + 1;
 
-          const cons = pickConsequence(habit, 'privilege');
-          state.penalties.unshift({
-            id: uid('pen'),
-            date: state.selectedDate,
-            habitName: habit.name,
-            reason: `Exceeded weekly cap (${nextCount}/${effLimit})`,
-            kind: 'jar',
-            description: `+$${jarAmt} Charity Jar + ${cons.label}`,
-            jarAmount: jarAmt,
-            resolved: false
-          });
-          showToast(`Over cap on "${habit.name}" (${nextCount}/${effLimit})! -${coinPen} coins & +$${jarAmt} Charity Jar.`, 'error');
+            const cons = pickConsequence(habit, 'privilege');
+            state.penalties.unshift({
+              id: uid('pen'),
+              date: state.selectedDate,
+              habitName: habit.name,
+              reason: `Exceeded weekly cap (${nextCount}/${effLimit})`,
+              kind: 'jar',
+              description: `+$${jarAmt} Charity Jar + ${cons.label}`,
+              jarAmount: jarAmt,
+              resolved: false
+            });
+            showToast(`Over cap on "${habit.name}" (${nextCount}/${effLimit})! -${coinPen} coins & +$${jarAmt} Charity Jar.`, 'error');
+          }
         } else if (delta > 0) {
           showToast(`Logged ${habit.name}: ${nextCount} / ${effLimit} used this week.`, 'neutral');
         } else if (delta < 0 && prevCount > effLimit && nextCount <= effLimit) {
@@ -1424,6 +1487,10 @@
               </div>
             </div>
             <label class="flex items-center gap-2 text-xs text-[var(--muted-foreground)] cursor-pointer pt-1">
+              <input type="checkbox" name="pauseOnVacation" ${h?.pauseOnVacation ? 'checked' : ''} class="accent-[var(--primary)]" />
+              <span>Pause automatically on Vacation / Holiday days (protects streak)</span>
+            </label>
+            <label class="flex items-center gap-2 text-xs text-[var(--muted-foreground)] cursor-pointer">
               <input type="checkbox" name="jarTriggerOnMiss" ${h?.jarTriggerOnMiss ? 'checked' : ''} class="accent-[var(--primary)]" />
               <span>High-stakes habit: immediately add $${h?.jarAmount || 10} to Penalty Jar on any miss</span>
             </label>
@@ -1485,6 +1552,7 @@
             coins: Math.max(1, Number(fd.get('coins') || 20)),
             xp: Math.max(1, Number(fd.get('xp') || 25)),
             missPenalty: Math.max(0, Number(fd.get('missPenalty') || 10)),
+            pauseOnVacation: fd.get('pauseOnVacation') === 'on',
             jarTriggerOnMiss: fd.get('jarTriggerOnMiss') === 'on',
             jarAmount: h?.jarAmount || 10,
             weeklyLimit: Number(fd.get('weeklyLimit') || 2),
@@ -1715,13 +1783,15 @@
       function renderTodayTab() {
         const dStr = state.selectedDate;
         const today = formatLocalDate(new Date());
+        const vacMode = getVacationMode(dStr); // null | 'partial' | 'all'
 
         // 7-day strip ending at today
         const weekDates = [];
         for (let i = -6; i <= 0; i++) weekDates.push(addDays(today, i));
 
         const activeCheckHabits = state.habits.filter(h => h.type === 'check' && isHabitActive(h));
-        const scheduledToday = activeCheckHabits.filter(h => isScheduledOn(h, dStr));
+        const scheduledToday = activeCheckHabits.filter(h => isScheduledOn(h, dStr) && !isPausedOnDate(h, dStr));
+        const pausedVacationToday = activeCheckHabits.filter(h => isScheduledOn(h, dStr) && isPausedOnDate(h, dStr));
         const restToday = activeCheckHabits.filter(h => !isScheduledOn(h, dStr));
         const doneCount = scheduledToday.filter(h => getLog(dStr, h.id)?.status === 'done').length;
         const pctToday = scheduledToday.length ? Math.round((doneCount / scheduledToday.length) * 100) : 100;
@@ -1744,11 +1814,13 @@
           const misses = getConsecutiveMisses(h, dStr);
           const isLocked = opts.locked;
           const isRest = opts.rest;
+          const isVacation = opts.vacation;
 
           const rowSurface =
             status === 'done' ? 'row-done' :
             status === 'miss' ? 'row-miss' :
             status === 'shield' ? 'row-shield' :
+            isVacation ? 'row-shield' :
             'border-[var(--card-border)] bg-[var(--background)]';
 
           const blockDot =
@@ -1765,22 +1837,23 @@
                   <span class="font-medium text-sm ${status === 'done' ? 'line-through text-[var(--muted-foreground)]' : 'text-[var(--foreground)]'}">${esc(h.name)}</span>
                   <span class="text-xs px-2 py-0.5 rounded-full border border-[var(--card-border)] text-[var(--muted-foreground)]">${esc(h.scheduleLabel)}</span>
                   ${streak >= 2 ? `<span class="text-xs font-semibold px-2 py-0.5 rounded-full border tint-warning tabular-nums">${streak}d streak</span>` : ''}
-                  ${misses >= 2 && !isLocked ? `<span class="text-xs font-semibold px-2 py-0.5 rounded-full border tint-error">Drift (${misses}d)</span>` : ''}
+                  ${misses >= 2 && !isLocked && !isVacation ? `<span class="text-xs font-semibold px-2 py-0.5 rounded-full border tint-error">Drift (${misses}d)</span>` : ''}
                   ${isLocked ? `<span class="text-xs px-2 py-0.5 rounded-full border tint-c1">Phase ${h.phase} Bonus</span>` : ''}
+                  ${isVacation ? `<span class="text-xs font-medium px-2 py-0.5 rounded-full border tint-c2">Paused · Streak Safe</span>` : ''}
                   ${isRest ? `<span class="text-xs px-2 py-0.5 rounded-full border border-[var(--card-border)] text-[var(--muted-foreground)]">Rest Day</span>` : ''}
                 </div>
                 <div class="flex items-center gap-2 flex-wrap text-xs">
                   <span class="px-2 py-0.5 rounded-md border tint-warning font-medium tabular-nums">+${isLocked ? Math.round(h.coins * 0.6) : h.coins} coins</span>
                   <span class="px-2 py-0.5 rounded-md border tint-c1 font-medium tabular-nums">+${isLocked ? Math.round(h.xp * 0.6) : h.xp} XP</span>
-                  ${!isLocked ? `<span class="text-[var(--muted-foreground)] tabular-nums">Miss: −${h.missPenalty}c${h.jarTriggerOnMiss ? ` / +$${h.jarAmount || 10} jar` : ''}</span>` : '<span class="text-[var(--muted-foreground)]">No penalty while locked</span>'}
+                  ${isVacation ? '<span class="text-[var(--muted-foreground)]">Vacation / Holiday — optional bonus only</span>' : !isLocked ? `<span class="text-[var(--muted-foreground)] tabular-nums">Miss: −${h.missPenalty}c${h.jarTriggerOnMiss ? ` / +$${h.jarAmount || 10} jar` : ''}</span>` : '<span class="text-[var(--muted-foreground)]">No penalty while locked</span>'}
                 </div>
                 ${h.note ? `<p class="text-xs text-[var(--muted-foreground)]">${esc(h.note)}</p>` : ''}
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
                 <button data-action="log" data-id="${h.id}" data-status="done" class="btn-transition text-xs font-semibold px-3 py-1.5 rounded-lg border ${status === 'done' ? 'bg-[var(--success)] text-[var(--primary-foreground)] border-[var(--success)]' : 'tint-success hover:opacity-90'}">
-                  ${status === 'done' ? 'Done ✓' : 'Done'}
+                  ${status === 'done' ? 'Done ✓' : isVacation ? 'Bonus ✓' : 'Done'}
                 </button>
-                ${!isLocked && !isRest ? `
+                ${!isLocked && !isRest && !isVacation ? `
                   <button data-action="log" data-id="${h.id}" data-status="shield" title="Use 1 Streak Shield" class="btn-transition text-xs font-medium px-2.5 py-1.5 rounded-lg border ${status === 'shield' ? 'tint-c2 font-semibold' : 'border-[var(--border)] surface-hover text-[var(--muted-foreground)]'}">
                     Shield
                   </button>
@@ -1797,14 +1870,16 @@
           const { rec } = getWeeklyCapRecord(h.id, dStr);
           const effLimit = h.weeklyLimit + (rec.bonusLimit || 0);
           const over = rec.count > effLimit;
+          const capPaused = isPausedOnDate(h, dStr);
           const pct = Math.min(100, Math.round((rec.count / Math.max(1, effLimit)) * 100));
           return `
-            <div class="rounded-xl border ${over ? 'row-miss' : 'border-[var(--card-border)] bg-[var(--background)]'} p-3.5 space-y-2.5">
+            <div class="rounded-xl border ${over && !capPaused ? 'row-miss' : capPaused ? 'row-shield' : 'border-[var(--card-border)] bg-[var(--background)]'} p-3.5 space-y-2.5">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
                   <div class="flex items-center gap-2 flex-wrap">
                     <span class="font-medium text-sm">${esc(h.name)}</span>
                     ${locked ? `<span class="text-xs px-2 py-0.5 rounded-full border tint-c5">Phase ${h.phase} Preview</span>` : ''}
+                    ${capPaused ? `<span class="text-xs font-medium px-2 py-0.5 rounded-full border tint-c2">Vacation · No Penalty</span>` : ''}
                     ${rec.bonusLimit ? `<span class="text-xs px-2 py-0.5 rounded-full border tint-success">+${rec.bonusLimit} Pass</span>` : ''}
                   </div>
                   <p class="text-xs text-[var(--muted-foreground)] mt-0.5">${esc(h.note)}</p>
@@ -1841,32 +1916,52 @@
           <!-- Date Picker + Daily Progress Card -->
           <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <h2 class="text-base font-semibold">${formatShortDate(dStr)}</h2>
-                <p class="text-xs text-[var(--muted-foreground)]">${parseLocalDate(dStr).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</p>
+              <div class="flex items-center gap-3 flex-wrap">
+                <div>
+                  <h2 class="text-base font-semibold">${formatShortDate(dStr)}</h2>
+                  <p class="text-xs text-[var(--muted-foreground)]">${parseLocalDate(dStr).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</p>
+                </div>
+                <button id="btn-toggle-vacation" class="btn-transition text-xs font-semibold px-3 py-1.5 rounded-xl border flex items-center gap-1.5 ${vacMode ? 'tint-c2' : 'border-[var(--border)] bg-[var(--background)] surface-hover text-[var(--foreground)]'}" title="Mark this day as Vacation or Holiday to pause routine habits without breaking streaks">
+                  <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+                  <span>${vacMode ? 'Vacation / Holiday ON ✓' : 'Vacation / Holiday'}</span>
+                </button>
               </div>
               <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
                 ${weekDates.map(wd => {
                   const d = parseLocalDate(wd);
                   const active = wd === dStr;
-                  const sched = activeCheckHabits.filter(h => isScheduledOn(h, wd));
+                  const isVac = Boolean(getVacationMode(wd));
+                  const sched = activeCheckHabits.filter(h => isScheduledOn(h, wd) && !isPausedOnDate(h, wd));
                   const done = sched.filter(h => getLog(wd, h.id)?.status === 'done').length;
                   const allDone = sched.length > 0 && done === sched.length;
                   return `
-                    <button data-date="${wd}" class="btn-transition flex flex-col items-center px-2.5 py-1.5 rounded-xl border text-xs min-w-[46px] ${active ? 'tab-active' : allDone ? 'tint-success' : 'border-[var(--border)] bg-[var(--background)] surface-hover'}">
+                    <button data-date="${wd}" class="btn-transition flex flex-col items-center px-2.5 py-1.5 rounded-xl border text-xs min-w-[46px] ${active ? 'tab-active' : isVac ? 'tint-c2' : allDone ? 'tint-success' : 'border-[var(--border)] bg-[var(--background)] surface-hover'}">
                       <span class="opacity-80">${DAY_NAMES[d.getDay()]}</span>
                       <span class="font-semibold tabular-nums">${d.getDate()}</span>
-                      <span class="w-1.5 h-1.5 rounded-full mt-0.5 ${allDone ? 'bg-[var(--success)]' : done > 0 ? 'bg-[var(--warning)]' : 'opacity-20 bg-[var(--foreground)]'}"></span>
+                      <span class="w-1.5 h-1.5 rounded-full mt-0.5 ${isVac ? 'bg-[var(--chart-2)]' : allDone ? 'bg-[var(--success)]' : done > 0 ? 'bg-[var(--warning)]' : 'opacity-20 bg-[var(--foreground)]'}"></span>
                     </button>
                   `;
                 }).join('')}
               </div>
             </div>
 
+            ${vacMode ? `
+              <div class="rounded-xl border tint-c2 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="space-y-0.5">
+                  <p class="text-xs sm:text-sm font-semibold">Vacation / Holiday Mode Active — Streaks Protected!</p>
+                  <p class="text-xs opacity-90">${vacMode === 'all' ? 'Every habit is paused for today. Log anything you feel like for full bonus coins!' : 'Routine & home habits (like 8:30am wake-up, No DoorDash & eating-out cap) are paused. Gentle wellness habits stay active below.'}</p>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button data-vac-mode="partial" class="btn-transition text-xs font-semibold px-2.5 py-1.5 rounded-lg border ${vacMode === 'partial' ? 'bg-[var(--chart-2)] text-[var(--primary-foreground)] border-transparent' : 'bg-[var(--card)] border-[var(--border)] text-[var(--foreground)]'}">Routine Only</button>
+                  <button data-vac-mode="all" class="btn-transition text-xs font-semibold px-2.5 py-1.5 rounded-lg border ${vacMode === 'all' ? 'bg-[var(--chart-2)] text-[var(--primary-foreground)] border-transparent' : 'bg-[var(--card)] border-[var(--border)] text-[var(--foreground)]'}">Pause All</button>
+                </div>
+              </div>
+            ` : ''}
+
             <!-- Today's completion meter -->
             <div class="space-y-1.5">
               <div class="flex items-center justify-between text-xs">
-                <span class="text-[var(--muted-foreground)]">Active scheduled habits completed</span>
+                <span class="text-[var(--muted-foreground)]">${vacMode === 'all' ? 'Full Vacation Day — all streaks safely preserved' : 'Active scheduled habits completed'}</span>
                 <span class="font-semibold tabular-nums ${pctToday === 100 ? 'text-[var(--success)]' : 'text-[var(--foreground)]'}">${doneCount} / ${scheduledToday.length} (${pctToday}%)</span>
               </div>
               <div class="w-full h-2.5 rounded-full progress-track overflow-hidden">
@@ -1893,6 +1988,20 @@
                   </div>
                 `;
               }).join('')}
+
+              ${pausedVacationToday.length ? `
+                <div class="space-y-2 pt-1">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full border tint-c2 inline-flex items-center gap-1.5">
+                      <span class="w-1.5 h-1.5 rounded-full bg-[var(--chart-2)]"></span>
+                      Paused for Vacation / Holiday (Streaks Safe — Optional Bonus)
+                    </span>
+                  </div>
+                  <div class="space-y-2">
+                    ${pausedVacationToday.map(h => habitRowHTML(h, { vacation: true })).join('')}
+                  </div>
+                </div>
+              ` : ''}
 
               ${restToday.length ? `
                 <div class="space-y-2 pt-1">
@@ -1958,7 +2067,7 @@
             badgeCls: 'tint-c2',
             washCls: 'phase-wash-1',
             unlockText: 'Active from Day 1',
-            why: 'Sleep guardrails, daily affirmations, PT recovery, 10k steps, and cutting DoorDash create immediate wins and free up energy + cash.'
+            why: 'Sleep guardrails, daily affirmations, PT recovery, 10k steps, No DoorDash, and keeping eating out to 2x/week build immediate momentum + savings.'
           },
           {
             num: 2,
@@ -1974,7 +2083,7 @@
             badgeCls: 'tint-c5',
             washCls: 'phase-wash-3',
             unlockText: 'Auto-unlocks at Level 3 (550 XP) — or unlock anytime',
-            why: 'With Sunday meal prep in place, sticking to 2x/wk eating out, 1x/wk drinking, and daily spending logs becomes much easier.'
+            why: 'Rounds out your full routine with daily spending logs and keeping drinking to 1x/week.'
           }
         ];
 
@@ -2429,6 +2538,14 @@
         });
         document.querySelectorAll('[data-resolve-pen]').forEach(btn => {
           btn.onclick = () => resolvePenalty(btn.dataset.resolvePen);
+        });
+
+        const vacToggleBtn = document.getElementById('btn-toggle-vacation');
+        if (vacToggleBtn) {
+          vacToggleBtn.onclick = () => toggleVacationDay(state.selectedDate);
+        }
+        document.querySelectorAll('[data-vac-mode]').forEach(btn => {
+          btn.onclick = () => setVacationMode(state.selectedDate, btn.dataset.vacMode);
         });
 
         const toggleLocked = document.getElementById('btn-toggle-locked');
