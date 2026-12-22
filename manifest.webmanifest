@@ -4,8 +4,8 @@
   "description": "Phased habit tracker, XP & Coin economy, Coach purse & investment gold jewelry milestones, and accountability tracker.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#fff9f5",
-  "theme_color": "#d94c73",
+  "background_color": "#fdf2f8",
+  "theme_color": "#e11d74",
   "icons": [
     {
       "src": "icon.svg",

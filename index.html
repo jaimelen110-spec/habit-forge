@@ -10,90 +10,90 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Habit Forge" />
-  <meta name="theme-color" content="#fff9f5" />
+  <meta name="theme-color" content="#fdf2f8" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root,
     [data-palette="blush"] {
-      --background: #fff9f5;
+      --background: #fdf2f8;
       --card: #ffffff;
-      --border: #f0dce2;
-      --card-border: #f3e2e7;
-      --foreground: #2c1e26;
-      --muted-foreground: #7a6270;
-      --primary: #d94c73;
+      --border: #f5b8d9;
+      --card-border: #f8cce3;
+      --foreground: #260d24;
+      --muted-foreground: #7a3e6b;
+      --primary: #e11d74;
       --primary-foreground: #ffffff;
-      --success: #1f9d73;
-      --warning: #d48817;
-      --error: #dc3f5b;
-      --chart-1: #9b6be8;
-      --chart-2: #22a38a;
-      --chart-3: #4f86e8;
-      --chart-4: #eab308;
-      --chart-5: #eb5e88;
+      --success: #059669;
+      --warning: #ea580c;
+      --error: #e11d48;
+      --chart-1: #7c3aed;
+      --chart-2: #0891b2;
+      --chart-3: #2563eb;
+      --chart-4: #f59e0b;
+      --chart-5: #ec4899;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       font-size: 14px;
     }
     [data-palette="matcha"] {
-      --background: #fafbf4;
+      --background: #ecfdf5;
       --card: #ffffff;
-      --border: #dfe7d3;
-      --card-border: #e5ecdb;
-      --foreground: #1e2a22;
-      --muted-foreground: #5f7165;
-      --primary: #2f8f66;
+      --border: #99e6c7;
+      --card-border: #b8eed7;
+      --foreground: #063022;
+      --muted-foreground: #2d6a54;
+      --primary: #059669;
       --primary-foreground: #ffffff;
-      --success: #249664;
-      --warning: #d9822b;
-      --error: #dc4c54;
-      --chart-1: #3b9c75;
-      --chart-2: #2d9cb0;
-      --chart-3: #e87a5d;
-      --chart-4: #e5a922;
-      --chart-5: #d96b8a;
+      --success: #059669;
+      --warning: #ea580c;
+      --error: #e11d48;
+      --chart-1: #059669;
+      --chart-2: #0891b2;
+      --chart-3: #f97316;
+      --chart-4: #eab308;
+      --chart-5: #ec4899;
     }
     [data-palette="pastel"] {
-      --background: #f6f8ff;
+      --background: #eef2ff;
       --card: #ffffff;
-      --border: #dfe4f7;
-      --card-border: #e5e9fa;
-      --foreground: #1f2240;
-      --muted-foreground: #666c94;
-      --primary: #635bff;
+      --border: #b8c6ff;
+      --card-border: #ccd7ff;
+      --foreground: #141747;
+      --muted-foreground: #4c5296;
+      --primary: #4f46e5;
       --primary-foreground: #ffffff;
-      --success: #18a57a;
-      --warning: #e09119;
-      --error: #e64572;
-      --chart-1: #635bff;
-      --chart-2: #18a57a;
-      --chart-3: #3b96f3;
-      --chart-4: #f2b705;
-      --chart-5: #ec5b99;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #e11d48;
+      --chart-1: #4f46e5;
+      --chart-2: #06b6d4;
+      --chart-3: #2563eb;
+      --chart-4: #f59e0b;
+      --chart-5: #ec4899;
     }
     [data-palette="dusk"] {
-      --background: #1b1826;
-      --card: #252134;
-      --border: #38324c;
-      --card-border: #3d3652;
-      --foreground: #f6f3fb;
-      --muted-foreground: #b4acc9;
-      --primary: #f06d95;
+      --background: #131126;
+      --card: #1d1936;
+      --border: #3a3166;
+      --card-border: #3f356e;
+      --foreground: #f8f6ff;
+      --muted-foreground: #bcb4e6;
+      --primary: #f43f8e;
       --primary-foreground: #ffffff;
-      --success: #34d399;
+      --success: #10b981;
       --warning: #fbbf24;
       --error: #fb7185;
-      --chart-1: #a78bfa;
+      --chart-1: #a855f7;
       --chart-2: #2dd4bf;
-      --chart-3: #60a5fa;
+      --chart-3: #38bdf8;
       --chart-4: #facc15;
       --chart-5: #f472b6;
     }
     * { box-sizing: border-box; }
     body {
       background:
-        radial-gradient(circle at 8% 0%, color-mix(in srgb, var(--chart-5) 14%, transparent), transparent 44%),
-        radial-gradient(circle at 92% 4%, color-mix(in srgb, var(--chart-4) 13%, transparent), transparent 42%),
-        radial-gradient(circle at 50% 100%, color-mix(in srgb, var(--chart-2) 10%, transparent), transparent 48%),
+        radial-gradient(circle at 6% 0%, color-mix(in srgb, var(--chart-5) 26%, transparent), transparent 46%),
+        radial-gradient(circle at 94% 2%, color-mix(in srgb, var(--chart-1) 22%, transparent), transparent 44%),
+        radial-gradient(circle at 50% 100%, color-mix(in srgb, var(--chart-2) 20%, transparent), transparent 50%),
         var(--background);
       color: var(--foreground);
       margin: 0;
@@ -102,143 +102,148 @@
       transition: background-color 0.2s ease, color 0.2s ease;
     }
     header, section {
-      box-shadow: 0 2px 14px color-mix(in srgb, var(--foreground) 5%, transparent);
+      box-shadow: 0 4px 18px color-mix(in srgb, var(--primary) 9%, transparent);
     }
     .hero-header {
       background: linear-gradient(
         135deg,
-        color-mix(in srgb, var(--chart-5) 10%, var(--card)) 0%,
-        color-mix(in srgb, var(--chart-4) 8%, var(--card)) 52%,
-        color-mix(in srgb, var(--chart-2) 9%, var(--card)) 100%
+        color-mix(in srgb, var(--chart-5) 20%, var(--card)) 0%,
+        color-mix(in srgb, var(--chart-1) 14%, var(--card)) 50%,
+        color-mix(in srgb, var(--chart-2) 18%, var(--card)) 100%
       );
+      border-color: color-mix(in srgb, var(--primary) 38%, var(--border));
     }
     .palette-btn-active {
-      background: color-mix(in srgb, var(--primary) 15%, var(--card));
-      color: var(--primary);
-      border-color: color-mix(in srgb, var(--primary) 40%, transparent);
+      background: linear-gradient(135deg, var(--primary), var(--chart-5));
+      color: #ffffff;
+      border-color: transparent;
       font-weight: 600;
     }
     .surface-subtle {
-      background: color-mix(in srgb, var(--foreground) 4%, transparent);
+      background: color-mix(in srgb, var(--primary) 6%, transparent);
     }
     .surface-hover:hover {
-      background: color-mix(in srgb, var(--foreground) 7%, transparent);
+      background: color-mix(in srgb, var(--primary) 10%, transparent);
     }
     .tint-primary {
-      background: color-mix(in srgb, var(--primary) 15%, transparent);
+      background: color-mix(in srgb, var(--primary) 20%, transparent);
       color: var(--primary);
-      border-color: color-mix(in srgb, var(--primary) 34%, transparent);
+      border-color: color-mix(in srgb, var(--primary) 46%, transparent);
     }
     .tint-success {
-      background: color-mix(in srgb, var(--success) 15%, transparent);
+      background: color-mix(in srgb, var(--success) 20%, transparent);
       color: var(--success);
-      border-color: color-mix(in srgb, var(--success) 35%, transparent);
+      border-color: color-mix(in srgb, var(--success) 46%, transparent);
     }
     .tint-warning {
-      background: color-mix(in srgb, var(--warning) 16%, transparent);
+      background: color-mix(in srgb, var(--warning) 20%, transparent);
       color: var(--warning);
-      border-color: color-mix(in srgb, var(--warning) 36%, transparent);
+      border-color: color-mix(in srgb, var(--warning) 46%, transparent);
     }
     .tint-error {
-      background: color-mix(in srgb, var(--error) 15%, transparent);
+      background: color-mix(in srgb, var(--error) 20%, transparent);
       color: var(--error);
-      border-color: color-mix(in srgb, var(--error) 34%, transparent);
+      border-color: color-mix(in srgb, var(--error) 46%, transparent);
     }
     .tint-c1 {
-      background: color-mix(in srgb, var(--chart-1) 15%, transparent);
+      background: color-mix(in srgb, var(--chart-1) 20%, transparent);
       color: var(--chart-1);
-      border-color: color-mix(in srgb, var(--chart-1) 34%, transparent);
+      border-color: color-mix(in srgb, var(--chart-1) 46%, transparent);
     }
     .tint-c2 {
-      background: color-mix(in srgb, var(--chart-2) 15%, transparent);
+      background: color-mix(in srgb, var(--chart-2) 20%, transparent);
       color: var(--chart-2);
-      border-color: color-mix(in srgb, var(--chart-2) 34%, transparent);
+      border-color: color-mix(in srgb, var(--chart-2) 46%, transparent);
     }
     .tint-c3 {
-      background: color-mix(in srgb, var(--chart-3) 15%, transparent);
+      background: color-mix(in srgb, var(--chart-3) 20%, transparent);
       color: var(--chart-3);
-      border-color: color-mix(in srgb, var(--chart-3) 34%, transparent);
+      border-color: color-mix(in srgb, var(--chart-3) 46%, transparent);
     }
     .tint-c4 {
-      background: color-mix(in srgb, var(--chart-4) 16%, transparent);
-      color: var(--chart-4);
-      border-color: color-mix(in srgb, var(--chart-4) 36%, transparent);
+      background: color-mix(in srgb, var(--chart-4) 22%, transparent);
+      color: var(--warning);
+      border-color: color-mix(in srgb, var(--chart-4) 50%, transparent);
     }
     .tint-c5 {
-      background: color-mix(in srgb, var(--chart-5) 15%, transparent);
+      background: color-mix(in srgb, var(--chart-5) 20%, transparent);
       color: var(--chart-5);
-      border-color: color-mix(in srgb, var(--chart-5) 34%, transparent);
+      border-color: color-mix(in srgb, var(--chart-5) 46%, transparent);
     }
 
-    /* Colorful Stat Tiles */
+    /* Vibrant Jewel Stat Tiles */
     .tile-xp {
-      background: linear-gradient(145deg, color-mix(in srgb, var(--chart-1) 14%, var(--card)), color-mix(in srgb, var(--chart-1) 5%, var(--card)));
-      border-color: color-mix(in srgb, var(--chart-1) 28%, var(--border));
+      background: linear-gradient(145deg, color-mix(in srgb, var(--chart-1) 24%, var(--card)), color-mix(in srgb, var(--chart-1) 10%, var(--card)));
+      border-color: color-mix(in srgb, var(--chart-1) 48%, var(--border));
     }
     .tile-coins {
-      background: linear-gradient(145deg, color-mix(in srgb, var(--warning) 15%, var(--card)), color-mix(in srgb, var(--chart-4) 6%, var(--card)));
-      border-color: color-mix(in srgb, var(--warning) 30%, var(--border));
+      background: linear-gradient(145deg, color-mix(in srgb, var(--chart-4) 26%, var(--card)), color-mix(in srgb, var(--warning) 10%, var(--card)));
+      border-color: color-mix(in srgb, var(--chart-4) 52%, var(--border));
     }
     .tile-shields {
-      background: linear-gradient(145deg, color-mix(in srgb, var(--chart-2) 14%, var(--card)), color-mix(in srgb, var(--chart-2) 5%, var(--card)));
-      border-color: color-mix(in srgb, var(--chart-2) 28%, var(--border));
+      background: linear-gradient(145deg, color-mix(in srgb, var(--chart-2) 24%, var(--card)), color-mix(in srgb, var(--chart-2) 10%, var(--card)));
+      border-color: color-mix(in srgb, var(--chart-2) 48%, var(--border));
     }
     .tile-clear {
-      background: linear-gradient(145deg, color-mix(in srgb, var(--success) 13%, var(--card)), color-mix(in srgb, var(--success) 4%, var(--card)));
-      border-color: color-mix(in srgb, var(--success) 28%, var(--border));
+      background: linear-gradient(145deg, color-mix(in srgb, var(--success) 22%, var(--card)), color-mix(in srgb, var(--success) 9%, var(--card)));
+      border-color: color-mix(in srgb, var(--success) 48%, var(--border));
     }
     .tile-alert {
-      background: linear-gradient(145deg, color-mix(in srgb, var(--error) 16%, var(--card)), color-mix(in srgb, var(--error) 6%, var(--card)));
-      border-color: color-mix(in srgb, var(--error) 34%, var(--border));
+      background: linear-gradient(145deg, color-mix(in srgb, var(--error) 24%, var(--card)), color-mix(in srgb, var(--error) 10%, var(--card)));
+      border-color: color-mix(in srgb, var(--error) 52%, var(--border));
     }
 
     /* Vibrant Progress Bars */
     .bar-xp {
-      background: linear-gradient(90deg, var(--chart-1), var(--primary));
+      background: linear-gradient(90deg, var(--chart-1), var(--chart-5));
     }
     .bar-gold {
-      background: linear-gradient(90deg, var(--warning), var(--chart-4), var(--success));
+      background: linear-gradient(90deg, var(--warning), var(--chart-4), var(--chart-5));
     }
     .bar-daily {
-      background: linear-gradient(90deg, var(--chart-1), var(--chart-2), var(--success));
+      background: linear-gradient(90deg, var(--chart-5), var(--chart-1), var(--chart-2), var(--success));
     }
 
     /* Row & Card Accent Washes */
     .row-done {
-      background: color-mix(in srgb, var(--success) 9%, var(--background));
-      border-color: color-mix(in srgb, var(--success) 42%, var(--border));
+      background: color-mix(in srgb, var(--success) 15%, var(--card));
+      border-color: color-mix(in srgb, var(--success) 56%, var(--border));
     }
     .row-miss {
-      background: color-mix(in srgb, var(--error) 8%, var(--background));
-      border-color: color-mix(in srgb, var(--error) 42%, var(--border));
+      background: color-mix(in srgb, var(--error) 14%, var(--card));
+      border-color: color-mix(in srgb, var(--error) 56%, var(--border));
     }
     .row-shield {
-      background: color-mix(in srgb, var(--chart-2) 10%, var(--background));
-      border-color: color-mix(in srgb, var(--chart-2) 42%, var(--border));
+      background: color-mix(in srgb, var(--chart-2) 16%, var(--card));
+      border-color: color-mix(in srgb, var(--chart-2) 56%, var(--border));
     }
     .goal-spotlight {
       background: linear-gradient(
         135deg,
-        color-mix(in srgb, var(--warning) 15%, var(--card)) 0%,
-        color-mix(in srgb, var(--chart-4) 10%, var(--card)) 55%,
-        color-mix(in srgb, var(--chart-5) 11%, var(--card)) 100%
+        color-mix(in srgb, var(--chart-4) 24%, var(--card)) 0%,
+        color-mix(in srgb, var(--chart-5) 20%, var(--card)) 58%,
+        color-mix(in srgb, var(--chart-1) 16%, var(--card)) 100%
       );
-      border-color: color-mix(in srgb, var(--warning) 44%, var(--border));
+      border-color: color-mix(in srgb, var(--chart-5) 56%, var(--border));
     }
     .phase-wash-1 {
-      background: linear-gradient(180deg, color-mix(in srgb, var(--chart-2) 10%, var(--card)) 0%, var(--card) 96px);
+      background: linear-gradient(180deg, color-mix(in srgb, var(--chart-2) 18%, var(--card)) 0%, var(--card) 110px);
+      border-color: color-mix(in srgb, var(--chart-2) 42%, var(--border));
     }
     .phase-wash-2 {
-      background: linear-gradient(180deg, color-mix(in srgb, var(--chart-1) 10%, var(--card)) 0%, var(--card) 96px);
+      background: linear-gradient(180deg, color-mix(in srgb, var(--chart-1) 18%, var(--card)) 0%, var(--card) 110px);
+      border-color: color-mix(in srgb, var(--chart-1) 42%, var(--border));
     }
     .phase-wash-3 {
-      background: linear-gradient(180deg, color-mix(in srgb, var(--chart-5) 10%, var(--card)) 0%, var(--card) 96px);
+      background: linear-gradient(180deg, color-mix(in srgb, var(--chart-5) 18%, var(--card)) 0%, var(--card) 110px);
+      border-color: color-mix(in srgb, var(--chart-5) 42%, var(--border));
     }
 
     .tab-active {
-      background: var(--primary);
+      background: linear-gradient(135deg, var(--primary), var(--chart-5));
       color: var(--primary-foreground);
-      border-color: var(--primary);
+      border-color: transparent;
+      box-shadow: 0 3px 10px color-mix(in srgb, var(--primary) 32%, transparent);
     }
     .progress-track {
       background: color-mix(in srgb, var(--foreground) 10%, transparent);
@@ -278,22 +283,22 @@
           <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">Build momentum in phases. Stack Coins toward your Coach purse &amp; gold jewelry; keep drift in check.</p>
         </div>
         <div class="flex items-center gap-2 flex-wrap shrink-0">
-          <div id="palette-picker" class="flex items-center gap-1 p-1 rounded-xl border border-[var(--border)] bg-[var(--background)]" role="group" aria-label="Color theme">
-            <button data-palette="blush" title="Blush &amp; Gold (Light)" class="palette-btn btn-transition text-xs px-2 py-1 rounded-lg border border-transparent flex items-center gap-1">
-              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:#eb5e88"></span>
-              <span>Blush</span>
+          <div id="palette-picker" class="flex items-center gap-1 p-1 rounded-xl border border-[var(--border)] bg-[var(--card)]" role="group" aria-label="Color theme">
+            <button data-palette="blush" title="Berry Pop (Bright Pink &amp; Violet)" class="palette-btn btn-transition text-xs px-2 py-1 rounded-lg border border-transparent flex items-center gap-1">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:#e11d74"></span>
+              <span>Berry</span>
             </button>
-            <button data-palette="matcha" title="Matcha &amp; Peach (Light)" class="palette-btn btn-transition text-xs px-2 py-1 rounded-lg border border-transparent flex items-center gap-1">
-              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:#2f8f66"></span>
-              <span>Matcha</span>
+            <button data-palette="matcha" title="Citrus &amp; Mint (Emerald &amp; Tangerine)" class="palette-btn btn-transition text-xs px-2 py-1 rounded-lg border border-transparent flex items-center gap-1">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:#059669"></span>
+              <span>Mint</span>
             </button>
-            <button data-palette="pastel" title="Pastel Pop (Light)" class="palette-btn btn-transition text-xs px-2 py-1 rounded-lg border border-transparent flex items-center gap-1">
-              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:#635bff"></span>
-              <span>Pastel</span>
+            <button data-palette="pastel" title="Electric Cobalt (Indigo &amp; Aqua)" class="palette-btn btn-transition text-xs px-2 py-1 rounded-lg border border-transparent flex items-center gap-1">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:#4f46e5"></span>
+              <span>Cobalt</span>
             </button>
-            <button data-palette="dusk" title="Cozy Dusk (Soft Dark)" class="palette-btn btn-transition text-xs px-2 py-1 rounded-lg border border-transparent flex items-center gap-1">
-              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:#38324c"></span>
-              <span>Dusk</span>
+            <button data-palette="dusk" title="Neon Dusk (Vibrant Dark)" class="palette-btn btn-transition text-xs px-2 py-1 rounded-lg border border-transparent flex items-center gap-1">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:#131126"></span>
+              <span>Neon</span>
             </button>
           </div>
           <button id="btn-fullscreen" class="btn-transition text-xs font-medium px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] surface-hover text-[var(--foreground)] flex items-center gap-1.5" title="Toggle full screen">
@@ -2548,7 +2553,7 @@
       };
 
       const PALETTE_KEY = "habit_forge_palette_v2";
-      const PALETTE_META = { blush: "#fff9f5", matcha: "#fafbf4", pastel: "#f6f8ff", dusk: "#1b1826" };
+      const PALETTE_META = { blush: "#fdf2f8", matcha: "#ecfdf5", pastel: "#eef2ff", dusk: "#131126" };
       function applyPalette(name) {
         const valid = PALETTE_META[name] ? name : "blush";
         document.documentElement.setAttribute("data-palette", valid);
